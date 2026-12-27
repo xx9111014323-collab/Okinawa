@@ -58,6 +58,8 @@ label.f{display:block;margin:10px 0 0;font-size:12.5px;color:var(--ink-soft)}
 input,select,textarea{font:inherit;font-size:16px;width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);margin-top:3px;min-width:0}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-color:var(--blue-d)}
 textarea{min-height:60px;resize:vertical}
+input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;max-width:100%;display:block}
+.grid2>*{min-width:0}
 .seg{display:flex;gap:6px;margin-top:3px}.seg button{flex:1;background:#fff;color:var(--ink);border:1.5px solid var(--line);padding:8px 4px;font-weight:600}
 .seg button.on{background:var(--blue);border-color:var(--blue-d);color:#1F6B8A}
 .sw{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
@@ -118,7 +120,7 @@ a{color:var(--blue-d)}
 <script>
 'use strict';
 /* ============================================================
-   沖繩 GOGO 🌴  v4.2   單一 HTML、資料存於裝置 localStorage
+   沖繩 GOGO 🌴  v4.3   單一 HTML、資料存於裝置 localStorage
    ============================================================ */
 const APP_ID='okinawa-gogo', SCHEMA=4, KEY='okinawaGoGo.data';
 const TRIP_START='2026-12-30', TRIP_END='2027-01-04';
@@ -675,7 +677,7 @@ function planHtml(){
   const date=P.date||scenarioDate();
   let h='<div class="card"><h2><span class="tape">🛍️ 多筆消費配卡</span></h2>'+
     '<div class="muted">同一天（或同一趟）要買好幾樣時，把預計金額都列進來。系統會整體比較，把有上限的高回饋留給最划算的那幾筆，大額交給上限高或無上限的卡。</div>'+
-    '<div class="grid2"><label class="f">消費日期<input type="date" id="p_date" value="'+date+'"></label><label class="sw" style="align-self:end"><input type="checkbox" id="p_ap"'+(P.ap?' checked':'')+'><div><b>都用 Apple Pay</b></div></label></div>';
+    '<label class="f">消費日期<input type="date" id="p_date" value="'+date+'"></label><label class="sw"><input type="checkbox" id="p_ap"'+(P.ap?' checked':'')+'><div><b>都用 Apple Pay</b></div></label>';
   P.items.forEach((it,i)=>{h+='<div class="row small" style="padding:6px 0;border-bottom:1px dashed var(--line)"><span><b>'+esc(it.name||'未命名')+'</b>　'+yen(it.amt)+'<br><span class="muted">'+CHANNELS[it.channel].replace(/（.*/,'')+'</span></span><button class="sec mini" data-act="plan-del" data-id="'+i+'">移除</button></div>';});
   h+='<div class="grid2"><label class="f">品項<input id="p_name" placeholder="例如：LV 短夾"></label><label class="f">預計金額（日圓）<input type="number" inputmode="numeric" id="p_amt"></label></div>'+
     '<label class="f">通路<select id="p_channel">'+Object.keys(CHANNELS).filter(k=>k!=='domestic'&&k!=='online').map(k=>opt(k,CHANNELS[k],'general')).join('')+'</select></label>'+
@@ -724,7 +726,7 @@ function quotaList(U){
    畫面
    ============================================================ */
 let tab='home', tripDay=null, filt={date:'',payer:'',card:'',cat:'',split:''};
-let calcIn=null;
+let calcIn=null, cardsTab='calc';
 function tripPhase(){
   const t=todayTW();
   if(t<TRIP_START)return {k:'before',n:diffDays(t,TRIP_START)};
@@ -897,10 +899,10 @@ function pageCards(){
     '<div id="c_rateBox"'+(c.cur==='JPY'?'':' hidden')+'><label class="f">試算匯率（1 JPY = ? TWD）<input type="number" inputmode="decimal" step="0.0001" id="c_rate" value="'+esc(c.rate)+'"></label>'+
     '<div class="row"><span class="muted" id="c_rateNote">'+esc(c.rateNote)+'</span><button class="sec mini" data-act="calc-fx">查詢匯率</button></div></div>'+
     '<div id="calcOut" style="margin-top:10px">'+calcResult()+'</div></div>';
-  h+=planHtml();
-  h+='<div class="card sea"><h2><span class="tape">📊 回饋額度追蹤</span></h2><div class="muted">已用＝出國前手動輸入 ＋ 本系統已記錄的刷卡（每次從頭重算，不會重複累計）。上限是「回饋額」上限，不是消費上限；超過後仍可刷，只是回到基本回饋。</div>'+quotaHtml(quotaList(rp.U).filter(q=>q.on))+'</div>';
-
-  h+='<div class="card"><h2><span class="tape">🟢 中信 uniopen</span></h2>'+
+  const hCalc=h,hPlan=planHtml();
+  h='<div class="card sea"><h2><span class="tape">📊 回饋額度追蹤</span></h2><div class="muted">已用＝出國前手動輸入 ＋ 本系統已記錄的刷卡（每次從頭重算，不會重複累計）。上限是「回饋額」上限，不是消費上限；超過後仍可刷，只是回到基本回饋。</div>'+quotaHtml(quotaList(rp.U).filter(q=>q.on))+'</div>';
+  const hQuota=h;
+  h='<div class="card"><h2><span class="tape">🟢 中信 uniopen</span></h2>'+
     '<div class="muted">12 月（官方活動 2026/9/1–12/31）：國外一般 2% ＋ 國外實體 1%（皆無上限）＋ 實體加碼 8%（每月上限 500 點＝約 NT$6,250 消費）。網路消費僅 2%。</div>'+
     sw('ct','符合實體加碼 8% 資格','已連結 uniopen 會員，並確認當月活動條件（APP 內如需領券請先領）')+
     sw('ctJan','2027 年 1 月權益已公告並確認延續','截至 '+RULES_CHECKED+' 未見官方公告，預設關閉＝1 月不計入任何 uniopen 回饋')+
@@ -950,7 +952,9 @@ function pageCards(){
     '・<a href="https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/unicard">玉山 Unicard 官網</a><br>'+
     '・<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/">台新 Richart 卡官網</a><br>'+
     '・<a href="https://www.dbs.com.tw/personal-zh/cards/dbs_eco/index.html">星展 eco永續卡官網</a></div></div>';
-  return h;
+  const tabs={calc:'單筆試算',plan:'多筆配卡',quota:'剩餘額度',cfg:'卡片設定'};
+  return '<div class="seg" style="position:sticky;top:0;z-index:5;background:var(--cream);padding:8px 0">'+Object.keys(tabs).map(k=>'<button data-act="ctab" data-v="'+k+'" class="'+(k===cardsTab?'on':'')+'" style="font-size:13.5px">'+tabs[k]+'</button>').join('')+'</div>'+
+    {calc:hCalc,plan:hPlan,quota:hQuota,cfg:h}[cardsTab];
 }
 function pageTrip(){
   const p=tripPhase();if(tripDay==null)tripDay=p.k==='on'?p.n:1;
@@ -1000,7 +1004,7 @@ function pageSet(){
     '・在「檔案」App 直接點開 HTML 只是預覽，通常<b>無法保存資料</b>，也可能查不到匯率。<br>'+
     '・建議把這個檔案放到 HTTPS 網址（例如 Netlify Drop、GitHub Pages、Cloudflare Pages，檔名改成 index.html 上傳即可），再用 Safari 開啟 →「分享」→「加入主畫面」。<br>'+
     '・資料跟著「網址＋瀏覽器」走：換網址或換瀏覽器前，先匯出備份再匯入。</div>'+
-    '<div class="muted" style="margin-top:6px">沖繩 GOGO v4.2・資料格式 '+SCHEMA+'・權益複核 '+RULES_CHECKED+'</div></div>';
+    '<div class="muted" style="margin-top:6px">沖繩 GOGO v4.3・資料格式 '+SCHEMA+'・權益複核 '+RULES_CHECKED+'</div></div>';
   return h;
 }
 function render(){
@@ -1206,6 +1210,7 @@ document.addEventListener('click',async ev=>{
     if($('#s_cash').value!==''&&!(v>0&&v<5)){toast('請輸入合理的匯率，例如 0.205');return;}
     S.cashRate=v>0?v:null;S.cashJpy={me:Math.max(0,num($('#s_cashMe').value)||0),bf:Math.max(0,num($('#s_cashBf').value)||0)};save();render();toast(S.cashRate?'已儲存，現金消費已重新計算':'已儲存（尚未填現金匯率）');
   }
+  else if(act==='ctab'){cardsTab=el.dataset.v;render();window.scrollTo(0,0);}
   else if(act==='plan-add'){
     const amt=num($('#p_amt').value);if(!(amt>0)){toast('請輸入預計金額');return;}
     S.plan.items.push({name:$('#p_name').value.trim(),amt,channel:$('#p_channel').value});save();render();
