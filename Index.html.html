@@ -118,7 +118,7 @@ a{color:var(--blue-d)}
 <script>
 'use strict';
 /* ============================================================
-   沖繩 GOGO 🌴  v4.1   單一 HTML、資料存於裝置 localStorage
+   沖繩 GOGO 🌴  v4.2   單一 HTML、資料存於裝置 localStorage
    ============================================================ */
 const APP_ID='okinawa-gogo', SCHEMA=4, KEY='okinawaGoGo.data';
 const TRIP_START='2026-12-30', TRIP_END='2027-01-04';
@@ -249,7 +249,7 @@ function upgradeTrip(trip){
 function fresh(){
   const trip=seedTrip();
   return {schema:SCHEMA,seeded:true,nextId:10,expenses:seedExpenses(),cfg:Object.assign({},DEF_CFG),used:Object.assign({},DEF_USED),
-    cashRate:null,trip,nextTripId:trip.length+1,fx:{latest:null,cache:{}},plan:{date:'',ap:true,items:[]}};
+    cashRate:null,trip,nextTripId:trip.length+1,fx:{latest:null,cache:{}},plan:{date:'',ap:true,items:[]},cashJpy:{me:0,bf:0}};
 }
 
 /* ---------- 工具 ---------- */
@@ -311,6 +311,7 @@ function migrate(d){
   if(Array.isArray(d.trip)){if((Number(d.schema)||0)<4)upgradeTrip(out.trip);out.trip.forEach(t=>{if(t.park==null)t.park='';});}
   out.nextTripId=Math.max(Number(d.nextTripId)||0,out.trip.reduce((m,t)=>Math.max(m,t.id),0)+1);
   out.fx={latest:(d.fx&&d.fx.latest)||null,cache:(d.fx&&d.fx.cache)||{}};
+  out.cashJpy={me:Math.max(0,Number(d.cashJpy&&d.cashJpy.me)||0),bf:Math.max(0,Number(d.cashJpy&&d.cashJpy.bf)||0)};
   const pl=d.plan||{};out.plan={date:pl.date||'',ap:pl.ap!==false,items:Array.isArray(pl.items)?pl.items.map(x=>({name:String(x.name||''),amt:Number(x.amt)||0,channel:CHANNELS[x.channel]?x.channel:'general'})).filter(x=>x.amt>0):[]};
   return out;
 }
@@ -440,6 +441,20 @@ function settle(list){
   });
   const net=r2(owe.me-paid.me); // >0：我應付男友
   return {paid,owe,total:r2(total),shared:r2(shared),net,pend};
+}
+// 日幣現金餘額＝換到的日圓現金 − 已記錄的日圓現金消費（依付款人分開）
+function cashBal(){
+  const spent={me:0,bf:0};
+  S.expenses.forEach(e=>{if(e.cur==='JPY'&&e.method==='cash')spent[e.payer]+=e.amt;});
+  const got=S.cashJpy,left={me:got.me-spent.me,bf:got.bf-spent.bf};
+  return {got,spent,left,total:left.me+left.bf,set:got.me+got.bf>0};
+}
+function cashHtml(){
+  const c=cashBal();
+  if(!c.set)return '<div class="muted">日幣現金餘額：尚未填寫換了多少日圓（到「設定」填）。目前已記錄現金消費 '+yen(c.spent.me+c.spent.bf)+'。</div>';
+  const one=(k)=>'<div class="stat"><span>'+PEOPLE[k]+'的日幣現金</span><b style="color:'+(c.left[k]<0?'var(--bad)':'inherit')+'">'+(c.left[k]<0?'-':'')+yen(Math.abs(c.left[k]))+'</b><span>換 '+yen(c.got[k])+'・已花 '+yen(c.spent[k])+'</span></div>';
+  return '<div class="grid2" style="margin-top:8px"><div class="stat" style="grid-column:1/3"><span>💴 日幣現金餘額（合計）</span><b style="color:'+(c.total<0?'var(--bad)':'inherit')+'">'+(c.total<0?'-':'')+yen(Math.abs(c.total))+(S.cashRate?'<span class="muted">　≈ '+nt(c.total*S.cashRate)+'</span>':'')+'</b></div>'+one('me')+one('bf')+'</div>'+
+    (c.left.me<0||c.left.bf<0?'<div class="note">⚠️ 現金消費超過已填的換匯金額，請確認是否漏填換匯或付款人選錯。</div>':'');
 }
 function tripName(e){const t=e.tripId&&S.trip.find(x=>x.id===e.tripId);return t?'DAY '+t.day+' '+t.title:'';}
 function settleText(st){
@@ -780,7 +795,7 @@ function pageHome(){
   if(fxState==='loading')h+='<div>查詢中…</div>';
   else if(fx)h+='<div class="row"><b style="font-size:20px" class="num">1 JPY = '+fx.rate+' TWD</b><span class="chip '+(fxState==='fail'?'warn':'ok')+'">'+esc(fx.date)+'</span></div><div class="muted">來源：'+esc(fx.src)+'（市場參考價，非銀行牌告）'+(fxState==='fail'?'<br>⚠️ 最新查詢失敗，顯示的是上次成功取得的匯率。':'')+'</div>';
   else h+='<div class="note bad">匯率查詢失敗（沒有取得任何報價）。</div>';
-  h+='<div class="row" style="margin-top:8px"><span class="muted">現金換匯匯率：'+(S.cashRate?'1 JPY = '+S.cashRate+' TWD':'尚未填寫')+'</span><button class="sec mini" data-act="fx-refresh">重新查詢</button></div></div>';
+  h+='<div class="row" style="margin-top:8px"><span class="muted">現金換匯匯率：'+(S.cashRate?'1 JPY = '+S.cashRate+' TWD':'尚未填寫')+'</span><button class="sec mini" data-act="fx-refresh">重新查詢</button></div>'+cashHtml()+'</div>';
   return h;
 }
 function statusChip(s){return s==='paid'?'<span class="chip ok">已付款</span>':s==='pending'?'<span class="chip warn">待付款</span>':s==='reserve'?'<span class="chip pink">待預約確認</span>':s==='check'?'<span class="chip gray">待核對</span>':'';}
@@ -799,6 +814,7 @@ function pageSplit(){
     '<div class="stat"><span>累計消費</span><b>'+nt(st.total)+'</b></div><div class="stat"><span>共同消費</span><b>'+nt(st.shared)+'</b></div></div>'+
     '<div class="settle">'+settleText(st)+'</div>'+
     '<div class="muted" style="margin-top:6px">共同消費各半、個人消費自付。'+(S.cfg.rewardOffset?'已設定：信用卡回饋自分帳金額扣除。':'信用卡回饋獨立統計，不扣分帳款。')+(S.cfg.feeInSplit?'海外手續費計入分帳。':'')+'</div>';
+  h+=cashHtml();
   if(st.pend.length)h+='<div class="note">⏳ '+st.pend.length+' 筆尚無匯率、未計入：'+st.pend.map(e=>idTag(e.id)).join('、')+'　<button class="sec mini" data-act="fx-retry-all">重試查詢</button></div>';
   h+='</div>';
   h+='<div class="card blue"><h2><span class="tape">🔍 篩選</span>'+(Object.values(filt).some(Boolean)?'<button class="sec mini" data-act="filt-clear">清除</button>':'')+'</h2><div class="grid2">'+
@@ -962,10 +978,11 @@ function pageTrip(){
 }
 function pageSet(){
   const pendCash=S.expenses.filter(e=>e.cur==='JPY'&&e.rateStatus==='cash'&&e.billedTwd==null).length;
-  let h='<div class="card yellow"><h2><span class="tape">💴 現金換匯匯率</span></h2>'+
+  let h='<div class="card yellow"><h2><span class="tape">💴 日幣現金</span></h2>'+
     '<div class="muted">填入你實際買日圓的匯率（例如 0.205）。所有日圓現金消費都會用這個匯率換算；單筆有手動指定者除外。'+(S.cashRate?'':'<br>目前尚未填寫，現金消費會標示「待補現金匯率」。')+'</div>'+
     '<label class="f">1 JPY = ? TWD<input type="number" inputmode="decimal" step="0.0001" id="s_cash" value="'+(S.cashRate||'')+'" placeholder="例如 0.205"></label>'+
-    '<div class="row" style="margin-top:8px"><span class="muted">使用此匯率的現金消費：'+pendCash+' 筆</span><button data-act="cash-save">儲存匯率</button></div></div>';
+    '<div class="grid2"><label class="f">我換了多少日圓現金<input type="number" inputmode="numeric" id="s_cashMe" value="'+(S.cashJpy.me||'')+'" placeholder="例如 50000"></label><label class="f">男友換了多少日圓現金<input type="number" inputmode="numeric" id="s_cashBf" value="'+(S.cashJpy.bf||'')+'" placeholder="沒有就留空"></label></div>'+
+    '<div class="row" style="margin-top:8px"><span class="muted">使用此匯率的現金消費：'+pendCash+' 筆</span><button data-act="cash-save">儲存</button></div>'+cashHtml()+'</div>';
   const fx=S.fx.latest;
   h+='<div class="card"><h2><span class="tape">🌐 信用卡參考匯率</span></h2><div class="small">日圓刷卡會自動查詢「消費當日」的 JPY→TWD 歷史參考匯率並鎖定在該筆紀錄，不會用今天的匯率重算舊帳。遇無報價日採最近一個有報價的日期並標示。查不到就顯示失敗，可重試或手動輸入；信用卡入帳後可在該筆填入銀行實際請款金額。</div>'+
     '<div class="muted" style="margin-top:6px">最新參考價：'+(fx?'1 JPY = '+fx.rate+' TWD（'+esc(fx.date)+'，'+esc(fx.src)+'）':'尚未取得')+'｜已快取 '+Object.keys(S.fx.cache).length+' 個日期</div>'+
@@ -983,7 +1000,7 @@ function pageSet(){
     '・在「檔案」App 直接點開 HTML 只是預覽，通常<b>無法保存資料</b>，也可能查不到匯率。<br>'+
     '・建議把這個檔案放到 HTTPS 網址（例如 Netlify Drop、GitHub Pages、Cloudflare Pages，檔名改成 index.html 上傳即可），再用 Safari 開啟 →「分享」→「加入主畫面」。<br>'+
     '・資料跟著「網址＋瀏覽器」走：換網址或換瀏覽器前，先匯出備份再匯入。</div>'+
-    '<div class="muted" style="margin-top:6px">沖繩 GOGO v4.1・資料格式 '+SCHEMA+'・權益複核 '+RULES_CHECKED+'</div></div>';
+    '<div class="muted" style="margin-top:6px">沖繩 GOGO v4.2・資料格式 '+SCHEMA+'・權益複核 '+RULES_CHECKED+'</div></div>';
   return h;
 }
 function render(){
@@ -1060,7 +1077,7 @@ function expPreview(){
   let rate=null,hint='',est=false;
   if(f.cur==='JPY'){
     if(f.rateIn>0){rate=f.rateIn;hint='使用手動指定匯率 '+rate+(old&&old.rateStatus==='fixed'&&old.rate===rate?'（'+old.rateSrc+'）':'');}
-    else if(f.method==='cash'){rate=S.cashRate;hint=rate?'現金：使用你的換匯匯率 '+rate:'現金：尚未設定換匯匯率，將標示「待補現金匯率」（可到設定補填，或在此手動指定）';}
+    else if(f.method==='cash'){rate=S.cashRate;const cb=cashBal();hint=(cb.set?'記這筆前 '+PEOPLE[f.payer]+' 的日幣現金餘額 '+yen(cb.left[f.payer]+(old&&old.cur==='JPY'&&old.method==='cash'&&old.payer===f.payer?old.amt:0))+'。':'')+(rate?'現金：使用你的換匯匯率 '+rate:'現金：尚未設定換匯匯率，將標示「待補現金匯率」（可到設定補填，或在此手動指定）');}
     else if(old&&old.rateStatus==='ok'&&old.date===f.date&&old.cur==='JPY'){rate=old.rate;hint='已鎖定 '+old.rateDate+' 參考匯率 '+rate+'（'+old.rateSrc+'）';}
     else if(S.fx.cache[f.date]){rate=S.fx.cache[f.date].rate;hint='將使用 '+S.fx.cache[f.date].date+' 參考匯率 '+rate;}
     else{rate=refRate();est=true;hint='儲存後自動查詢 '+f.date+' 當日參考匯率'+(rate?'；下方先以最新參考價暫估':'');}
@@ -1187,7 +1204,7 @@ document.addEventListener('click',async ev=>{
   else if(act==='cash-save'){
     const v=num($('#s_cash').value);
     if($('#s_cash').value!==''&&!(v>0&&v<5)){toast('請輸入合理的匯率，例如 0.205');return;}
-    S.cashRate=v>0?v:null;save();render();toast(S.cashRate?'已儲存，現金消費已重新計算':'已清除現金匯率');
+    S.cashRate=v>0?v:null;S.cashJpy={me:Math.max(0,num($('#s_cashMe').value)||0),bf:Math.max(0,num($('#s_cashBf').value)||0)};save();render();toast(S.cashRate?'已儲存，現金消費已重新計算':'已儲存（尚未填現金匯率）');
   }
   else if(act==='plan-add'){
     const amt=num($('#p_amt').value);if(!(amt>0)){toast('請輸入預計金額');return;}
@@ -1285,7 +1302,7 @@ render();
 setInterval(renderHeader,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderHeader();if(!$('#modal').innerHTML&&document.activeElement.tagName!=='INPUT')render();}});
 window.addEventListener('online',()=>{fxLatest(true);resolveAllPending(true);});
-window.__gogo={planBest,planGreedy,get S(){return S;},settle,replay,calc,rank,bestSplit,baseUsage,quotaList,fresh,migrate};
+window.__gogo={cashBal,planBest,planGreedy,get S(){return S;},settle,replay,calc,rank,bestSplit,baseUsage,quotaList,fresh,migrate};
 </script>
 </body>
 </html>
