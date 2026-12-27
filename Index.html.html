@@ -118,7 +118,7 @@ a{color:var(--blue-d)}
 <script>
 'use strict';
 /* ============================================================
-   沖繩 GOGO 🌴  v4.0   單一 HTML、資料存於裝置 localStorage
+   沖繩 GOGO 🌴  v4.1   單一 HTML、資料存於裝置 localStorage
    ============================================================ */
 const APP_ID='okinawa-gogo', SCHEMA=4, KEY='okinawaGoGo.data';
 const TRIP_START='2026-12-30', TRIP_END='2027-01-04';
@@ -249,7 +249,7 @@ function upgradeTrip(trip){
 function fresh(){
   const trip=seedTrip();
   return {schema:SCHEMA,seeded:true,nextId:10,expenses:seedExpenses(),cfg:Object.assign({},DEF_CFG),used:Object.assign({},DEF_USED),
-    cashRate:null,trip,nextTripId:trip.length+1,fx:{latest:null,cache:{}}};
+    cashRate:null,trip,nextTripId:trip.length+1,fx:{latest:null,cache:{}},plan:{date:'',ap:true,items:[]}};
 }
 
 /* ---------- 工具 ---------- */
@@ -311,6 +311,7 @@ function migrate(d){
   if(Array.isArray(d.trip)){if((Number(d.schema)||0)<4)upgradeTrip(out.trip);out.trip.forEach(t=>{if(t.park==null)t.park='';});}
   out.nextTripId=Math.max(Number(d.nextTripId)||0,out.trip.reduce((m,t)=>Math.max(m,t.id),0)+1);
   out.fx={latest:(d.fx&&d.fx.latest)||null,cache:(d.fx&&d.fx.cache)||{}};
+  const pl=d.plan||{};out.plan={date:pl.date||'',ap:pl.ap!==false,items:Array.isArray(pl.items)?pl.items.map(x=>({name:String(x.name||''),amt:Number(x.amt)||0,channel:CHANNELS[x.channel]?x.channel:'general'})).filter(x=>x.amt>0):[]};
   return out;
 }
 function load(){
@@ -634,6 +635,53 @@ function bestSplit(tx,U0,ranked){
   }
   return best&&best.net>ranked[0].net+1?best:null;
 }
+/* ---------- 多筆消費配卡：把有上限的高回饋留給最划算的那幾筆 ---------- */
+function planEval(items,assign,date,ap,rate){
+  const U=Object.assign({},replay().U);let net=0,reward=0;
+  const rows=items.map((it,i)=>{const r=calc(assign[i],{date,twd:it.amt*rate,cur:'JPY',channel:it.channel,physical:true,applePay:ap},U);net+=r.net;reward+=r.reward;return r;});
+  return {net,reward,rows,assign:assign.slice()};
+}
+function planGreedy(items,date,ap,rate){ // 逐筆各自挑當下最高（＝單筆試算器的做法）
+  const U=Object.assign({},replay().U);
+  const a=items.map(it=>{const tx={date,twd:it.amt*rate,cur:'JPY',channel:it.channel,physical:true,applePay:ap};const top=rank(tx,U)[0].card;calc(top,tx,U);return top;});
+  return planEval(items,a,date,ap,rate);
+}
+function planBest(items,date,ap,rate){
+  const ids=Object.keys(CARDS),n=items.length;let best=planGreedy(items,date,ap,rate);
+  const tryA=a=>{const e=planEval(items,a,date,ap,rate);if(e.net>best.net+1e-6)best=e;return e.net;};
+  if(n<=6){const a=new Array(n);const rec=i=>{if(i===n){tryA(a);return;}for(const k of ids){a[i]=k;rec(i+1);}};rec(0);}
+  else{[best.assign].concat(ids.map(k=>new Array(n).fill(k))).forEach(st=>{
+    const a=st.slice();let cur=tryA(a),imp=true;
+    while(imp){imp=false;for(let i=0;i<n;i++)for(const k of ids){if(k===a[i])continue;const old=a[i];a[i]=k;const v=tryA(a);if(v>cur+1e-6){cur=v;imp=true;}else a[i]=old;}}});}
+  return best;
+}
+function planHtml(){
+  const P=S.plan,opt=(v,l,cur)=>'<option value="'+v+'"'+(cur===v?' selected':'')+'>'+l+'</option>';
+  const date=P.date||scenarioDate();
+  let h='<div class="card"><h2><span class="tape">🛍️ 多筆消費配卡</span></h2>'+
+    '<div class="muted">同一天（或同一趟）要買好幾樣時，把預計金額都列進來。系統會整體比較，把有上限的高回饋留給最划算的那幾筆，大額交給上限高或無上限的卡。</div>'+
+    '<div class="grid2"><label class="f">消費日期<input type="date" id="p_date" value="'+date+'"></label><label class="sw" style="align-self:end"><input type="checkbox" id="p_ap"'+(P.ap?' checked':'')+'><div><b>都用 Apple Pay</b></div></label></div>';
+  P.items.forEach((it,i)=>{h+='<div class="row small" style="padding:6px 0;border-bottom:1px dashed var(--line)"><span><b>'+esc(it.name||'未命名')+'</b>　'+yen(it.amt)+'<br><span class="muted">'+CHANNELS[it.channel].replace(/（.*/,'')+'</span></span><button class="sec mini" data-act="plan-del" data-id="'+i+'">移除</button></div>';});
+  h+='<div class="grid2"><label class="f">品項<input id="p_name" placeholder="例如：LV 短夾"></label><label class="f">預計金額（日圓）<input type="number" inputmode="numeric" id="p_amt"></label></div>'+
+    '<label class="f">通路<select id="p_channel">'+Object.keys(CHANNELS).filter(k=>k!=='domestic'&&k!=='online').map(k=>opt(k,CHANNELS[k],'general')).join('')+'</select></label>'+
+    '<div style="display:flex;gap:8px;margin-top:10px"><button class="blue" style="flex:1" data-act="plan-add">＋ 加入清單</button>'+(P.items.length?'<button class="sec" data-act="plan-clear">清空</button>':'')+'</div>';
+  if(P.items.length>=2){
+    const rate=Number(calcIn&&calcIn.cur==='JPY'&&calcIn.rate)||refRate()||S.cashRate;
+    if(!rate)h+='<div class="note bad">尚無日圓匯率，無法配卡。請先在上方試算器查詢或輸入匯率。</div>';
+    else{
+      const best=planBest(P.items,date,P.ap,rate),gr=planGreedy(P.items,date,P.ap,rate);
+      h+='<div class="rec r1" style="margin-top:12px"><div class="hd"><span>✨ 整體最佳配卡</span><span class="chip ok">淨回饋 '+nt(best.net)+'</span></div><ul>'+
+        P.items.map((it,i)=>{const r=best.rows[i];return '<li><b>'+esc(it.name||'未命名')+'</b>（'+nt(r.twd)+'）→ '+CARDS[r.card].icon+' <b>'+CARDS[r.card].name+'</b>　回饋 '+fmt(r.reward)+'（'+pct(r.pct)+'）'+(r.parts.some(p=>p.partial||p.out)?' <span class="chip warn">部分額度已滿</span>':'')+'</li>';}).join('')+
+        '</ul><div class="muted">總回饋 '+fmt(best.reward)+'・扣海外手續費後 '+nt(best.net)+'（以 1 JPY = '+rate+' 試算）</div></div>';
+      if(best.net>gr.net+1)h+='<div class="note blue">💡 如果每筆都各自挑「當下最高」的卡（'+P.items.map((it,i)=>CARDS[gr.assign[i]].name).join(' → ')+'），淨回饋是 '+nt(gr.net)+'；整體配卡多 <b>'+nt(best.net-gr.net)+'</b>。</div>';
+      else h+='<div class="muted">這份清單逐筆各自挑最高的卡，結果已經和整體最佳相同。</div>';
+      const ws=[...new Set(best.rows.flatMap(r=>r.flags))];
+      if(ws.length)h+='<div class="note">✅ 需要做的事：<br>・'+ws.map(esc).join('<br>・')+'</div>';
+      h+='<div class="muted">未考慮同一筆拆兩張卡刷；單筆拆單請用上方試算器。實際刷卡後記到分帳，額度會自動扣除。</div>';
+    }
+  }else h+='<div class="muted" style="margin-top:8px">加入 2 筆以上就會顯示整體配卡。</div>';
+  return h+'</div>';
+}
 function quotaList(U){
   const c=S.cfg,L=[];
   const q=(card,label,key,unit,on,kind)=>{const cap=capOf(key),used=Math.min(cap,Math.max(0,U[key]||0));L.push({card,label,key,cap,used,left:Math.max(0,cap-used),unit,on,kind});};
@@ -833,6 +881,7 @@ function pageCards(){
     '<div id="c_rateBox"'+(c.cur==='JPY'?'':' hidden')+'><label class="f">試算匯率（1 JPY = ? TWD）<input type="number" inputmode="decimal" step="0.0001" id="c_rate" value="'+esc(c.rate)+'"></label>'+
     '<div class="row"><span class="muted" id="c_rateNote">'+esc(c.rateNote)+'</span><button class="sec mini" data-act="calc-fx">查詢匯率</button></div></div>'+
     '<div id="calcOut" style="margin-top:10px">'+calcResult()+'</div></div>';
+  h+=planHtml();
   h+='<div class="card sea"><h2><span class="tape">📊 回饋額度追蹤</span></h2><div class="muted">已用＝出國前手動輸入 ＋ 本系統已記錄的刷卡（每次從頭重算，不會重複累計）。上限是「回饋額」上限，不是消費上限；超過後仍可刷，只是回到基本回饋。</div>'+quotaHtml(quotaList(rp.U).filter(q=>q.on))+'</div>';
 
   h+='<div class="card"><h2><span class="tape">🟢 中信 uniopen</span></h2>'+
@@ -934,7 +983,7 @@ function pageSet(){
     '・在「檔案」App 直接點開 HTML 只是預覽，通常<b>無法保存資料</b>，也可能查不到匯率。<br>'+
     '・建議把這個檔案放到 HTTPS 網址（例如 Netlify Drop、GitHub Pages、Cloudflare Pages，檔名改成 index.html 上傳即可），再用 Safari 開啟 →「分享」→「加入主畫面」。<br>'+
     '・資料跟著「網址＋瀏覽器」走：換網址或換瀏覽器前，先匯出備份再匯入。</div>'+
-    '<div class="muted" style="margin-top:6px">沖繩 GOGO v4.0・資料格式 '+SCHEMA+'・權益複核 '+RULES_CHECKED+'</div></div>';
+    '<div class="muted" style="margin-top:6px">沖繩 GOGO v4.1・資料格式 '+SCHEMA+'・權益複核 '+RULES_CHECKED+'</div></div>';
   return h;
 }
 function render(){
@@ -1140,6 +1189,12 @@ document.addEventListener('click',async ev=>{
     if($('#s_cash').value!==''&&!(v>0&&v<5)){toast('請輸入合理的匯率，例如 0.205');return;}
     S.cashRate=v>0?v:null;save();render();toast(S.cashRate?'已儲存，現金消費已重新計算':'已清除現金匯率');
   }
+  else if(act==='plan-add'){
+    const amt=num($('#p_amt').value);if(!(amt>0)){toast('請輸入預計金額');return;}
+    S.plan.items.push({name:$('#p_name').value.trim(),amt,channel:$('#p_channel').value});save();render();
+  }
+  else if(act==='plan-del'){S.plan.items.splice(id,1);save();render();}
+  else if(act==='plan-clear'){S.plan.items=[];save();render();}
   else if(act==='trip-day'){tripDay=Number(el.dataset.day);render();}
   else if(act==='trip-new')openTrip(null);
   else if(act==='trip-edit')openTrip(id);
@@ -1175,6 +1230,8 @@ document.addEventListener('click',async ev=>{
 document.addEventListener('change',ev=>{
   const t=ev.target;
   if(t.id==='importFile'){const f=t.files&&t.files[0];if(f){const rd=new FileReader();rd.onload=()=>doImport(String(rd.result));rd.readAsText(f);}t.value='';return;}
+  if(t.id==='p_date'){S.plan.date=t.value;save();render();return;}
+  if(t.id==='p_ap'){S.plan.ap=t.checked;save();render();return;}
   if(t.dataset.filt){filt[t.dataset.filt]=t.value;render();return;}
   if(t.dataset.cfg){S.cfg[t.dataset.cfg]=t.checked;save();render();return;}
   if(t.dataset.cfgsel){S.cfg[t.dataset.cfgsel]=t.value;save();render();return;}
@@ -1228,7 +1285,7 @@ render();
 setInterval(renderHeader,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderHeader();if(!$('#modal').innerHTML&&document.activeElement.tagName!=='INPUT')render();}});
 window.addEventListener('online',()=>{fxLatest(true);resolveAllPending(true);});
-window.__gogo={get S(){return S;},settle,replay,calc,rank,bestSplit,baseUsage,quotaList,fresh,migrate};
+window.__gogo={planBest,planGreedy,get S(){return S;},settle,replay,calc,rank,bestSplit,baseUsage,quotaList,fresh,migrate};
 </script>
 </body>
 </html>
