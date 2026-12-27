@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="沖繩GOGO">
+<meta name="theme-color" content="#FFF8EA">
+<title>沖繩 GOGO 🌴</title>
+<style>
+:root{
+  --cream:#FFF8EA; --paper:#FFFDF7; --pink:#FFD9DF; --pink-d:#F28BA0; --yellow:#FFE9A6; --yellow-d:#E0A91B;
+  --blue:#CDEBF6; --blue-d:#3E9CC0; --sea:#8FD3D1; --ink:#5A4A42; --ink-soft:#9A8A80; --line:#F0E3CF;
+  --ok:#4BAE8A; --warn:#E08A2E; --bad:#D9596A; --r:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);
+  font-family:"Hiragino Maru Gothic ProN","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  font-size:15px;line-height:1.55;
+  background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:18px 18px;}
+#app{max-width:520px;margin:0 auto;min-height:100vh;padding:0 14px calc(96px + env(safe-area-inset-bottom));}
+header.top{padding:calc(14px + env(safe-area-inset-top)) 4px 8px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+header.top h1{margin:0;font-size:24px;letter-spacing:1px}
+header.top h1 small{display:block;font-size:12px;color:var(--ink-soft);font-weight:500;letter-spacing:0}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;background:var(--yellow);color:#7A5A00;white-space:nowrap}
+.chip.pink{background:var(--pink);color:#A23A52}.chip.blue{background:var(--blue);color:#1F6B8A}
+.chip.ok{background:#D5F1E5;color:#22785A}.chip.warn{background:#FFE3C2;color:#9A5410}.chip.bad{background:#FBD5DA;color:#A3303F}.chip.gray{background:#EFE8DD;color:#7A6C62}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);padding:14px;margin:12px 0;box-shadow:0 3px 0 rgba(224,205,170,.45)}
+.card h2{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.card h2 .tape{background:var(--pink);padding:2px 12px;border-radius:6px;transform:rotate(-1.5deg);display:inline-block}
+.card.blue h2 .tape{background:var(--blue)}.card.yellow h2 .tape{background:var(--yellow)}.card.sea h2 .tape{background:#CFEFE9}
+.hero{background:linear-gradient(160deg,#CDEBF6 0%,#E4F5F1 55%,#FFF1C9 100%);border:none;position:relative;overflow:hidden}
+.hero .big{font-size:34px;font-weight:800;line-height:1.15}
+.hero .deco{position:absolute;right:10px;top:6px;font-size:46px;opacity:.9}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#fff;border-radius:16px;padding:10px 12px;border:1.5px dashed var(--line);min-width:0}
+.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums;word-break:break-all}
+.stat span{font-size:12px;color:var(--ink-soft)}
+.settle{background:var(--yellow);border-radius:16px;padding:12px;text-align:center;font-weight:700;font-size:17px;margin-top:10px}
+.muted{color:var(--ink-soft);font-size:12.5px}.small{font-size:12.5px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.num{font-variant-numeric:tabular-nums;font-weight:700}
+button,.btn{font:inherit;border:none;border-radius:99px;padding:9px 16px;background:var(--pink-d);color:#fff;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;justify-content:center}
+button.sec,.btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+button.blue,.btn.blue{background:var(--blue-d)}button.danger{background:var(--bad)}
+button.mini,.btn.mini{padding:5px 11px;font-size:12.5px}
+button:active,.btn:active{transform:translateY(1px)}
+button:disabled{opacity:.5}
+.fab{position:fixed;right:max(16px,calc(50vw - 244px));bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;padding:13px 18px;font-size:16px;box-shadow:0 6px 16px rgba(242,139,160,.45)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,253,247,.96);backdrop-filter:blur(10px);border-top:1.5px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+nav.tabs .in{display:flex;width:100%;max-width:520px}
+nav.tabs button{flex:1;background:none;color:var(--ink-soft);border-radius:14px;padding:6px 0;flex-direction:column;gap:0;font-size:11px;font-weight:600}
+nav.tabs button i{font-style:normal;font-size:21px;line-height:1.2}
+nav.tabs button.on{background:var(--pink);color:#A23A52}
+label.f{display:block;margin:10px 0 0;font-size:12.5px;color:var(--ink-soft)}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);margin-top:3px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-color:var(--blue-d)}
+textarea{min-height:60px;resize:vertical}
+.seg{display:flex;gap:6px;margin-top:3px}.seg button{flex:1;background:#fff;color:var(--ink);border:1.5px solid var(--line);padding:8px 4px;font-weight:600}
+.seg button.on{background:var(--blue);border-color:var(--blue-d);color:#1F6B8A}
+.sw{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.sw:last-child{border-bottom:none}
+.sw input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--pink-d)}
+.sw div{flex:1;min-width:0}
+.exp{border-bottom:1.5px dashed var(--line);padding:10px 0}.exp:last-child{border-bottom:none}
+.exp .t{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.exp .t span:first-child{min-width:0;word-break:break-word}
+.idb{font-size:11.5px;background:var(--blue);color:#1F6B8A;border-radius:8px;padding:1px 6px;margin-right:4px;font-weight:700}
+.bar{height:9px;background:#F1E8D8;border-radius:9px;overflow:hidden;margin:4px 0 2px}.bar i{display:block;height:100%;background:var(--sea);border-radius:9px}
+.bar.low i{background:var(--warn)}.bar.out i{background:var(--bad)}
+.rec{border:1.5px solid var(--line);border-radius:16px;padding:11px;margin:8px 0;background:#fff}
+.rec.r1{border-color:var(--pink-d);background:#FFF4F6}
+.rec .hd{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800}
+.rec ul{margin:6px 0 0;padding-left:18px;font-size:12.5px}
+.days{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}.days::-webkit-scrollbar{display:none}
+.days button{flex:none;background:#fff;color:var(--ink);border:1.5px solid var(--line);flex-direction:column;gap:0;border-radius:16px;padding:6px 13px;font-size:12px}
+.days button b{font-size:15px}.days button.on{background:var(--yellow);border-color:var(--yellow-d)}
+.days button.today{box-shadow:0 0 0 2px var(--pink-d)}
+.ti{position:relative;padding:10px 0 10px 16px;border-left:3px dotted var(--sea);margin-left:6px}
+.ti::before{content:"";position:absolute;left:-8px;top:15px;width:11px;height:11px;border-radius:50%;background:var(--pink-d);border:2px solid #fff}
+.ti .tt{font-weight:700}.ti .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sheet-bg{position:fixed;inset:0;background:rgba(90,74,66,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--paper);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.sheet h3{margin:0 0 6px;font-size:18px}
+.sheet .foot{display:flex;gap:8px;margin-top:16px}.sheet .foot button{flex:1}
+.dlg-bg{align-items:center;padding:20px}.dlg{border-radius:22px;max-width:380px;padding:18px}
+.note{background:#FFF4D6;border-radius:13px;padding:9px 11px;font-size:12.5px;margin:8px 0}
+.note.bad{background:#FBE1E4}.note.blue{background:#E3F3F9}
+#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:99px;font-size:13.5px;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s;max-width:88vw;text-align:center}
+#toast.on{opacity:.95}
+details{border-top:1px dashed var(--line);padding:8px 0}details summary{font-weight:700;cursor:pointer}
+a{color:var(--blue-d)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <h1>沖繩 GOGO 🌴<small id="hdDate">　</small></h1>
+    <span class="chip blue" id="hdTrip">　</span>
+  </header>
+  <div id="banner"></div>
+  <main id="page"></main>
+</div>
+<button class="fab" data-act="exp-new" id="fab">＋ 記一筆</button>
+<nav class="tabs"><div class="in">
+  <button data-tab="home"><i>🏠</i>首頁</button>
+  <button data-tab="split"><i>💰</i>分帳</button>
+  <button data-tab="cards"><i>💳</i>信用卡</button>
+  <button data-tab="trip"><i>🗓️</i>行程</button>
+  <button data-tab="set"><i>⚙️</i>設定</button>
+</div></nav>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============================================================
+   沖繩 GOGO 🌴  v3.0   單一 HTML、資料存於裝置 localStorage
+   ============================================================ */
+const APP_ID='okinawa-gogo', SCHEMA=3, KEY='okinawaGoGo.data';
+const TRIP_START='2026-12-30', TRIP_END='2027-01-04';
+const RULES_CHECKED='2026/12/27';
+const PEOPLE={me:'我',bf:'男友'};
+const CATS=['餐飲','住宿','交通','購物','門票','保險','其他'];
+const METHODS={cash:'現金',card:'信用卡',other:'其他',none:'未記錄'};
+const SPLITS={me:'我',bf:'男友',both:'兩人均分'};
+const CARDS={
+  ct:{name:'中信 uniopen',icon:'🟢',unit:'點'},
+  ub:{name:'聯邦吉鶴卡',icon:'🦩',unit:'元'},
+  es:{name:'玉山 Unicard',icon:'⛰️',unit:'點'},
+  ts:{name:'台新 Richart',icon:'🔴',unit:'點'}
+};
+const CHANNELS={
+  general:'日本一般實體商店',
+  restaurant:'日本餐廳',
+  conv:'便利商店（7-ELEVEN／FamilyMart／LAWSON）',
+  aeon:'AEON 永旺',
+  bic:'Bic Camera',
+  donki:'唐吉訶德',
+  mall:'商場／百貨內櫃位（PARCO CITY 等）',
+  transport:'交通類（租車／加油／停車）',
+  online:'海外網路消費',
+  domestic:'台灣國內消費'
+};
+const PLAN={simple:{n:'簡單選',r:0.02,cap:1000},any:{n:'任意選',r:0.025,cap:1000},up:{n:'UP選',r:0.035,cap:5000}};
+
+/* ---------- 預設資料 ---------- */
+const DEF_CFG={ // 前 11 項為使用者提供的既有設定，原值保留
+  ct:true, ubDecApple:false, ubDecPrior:false, ubDecExtra:false, ubJanApple:false, ubJanAuto:false,
+  esBase:true, esPlan:'up', tsLevel:true, tsCap:300000, ubCap:300000,
+  // 以下為新增欄位（預設一律採「未確認＝不計入」）
+  ctJan:false, ubJanDonki:false, esPlanJan:'', esAnyJp:false, tsStmtDay:null,
+  feeCt:1.5, feeUb:1.5, feeEs:1.5, feeTs:1.5, feeInSplit:true, rewardOffset:false
+};
+const DEF_USED={ct:0,ubDecApple:0,ubDecPrior:0,ubDecShop:0,ubDecExtra:0,ubJanApple:0,ubJanShop:0,ubJanAuto:0,
+  esDec:0,esJan:0,tsDec:0,tsJan:0, ctJan:0, ubDecSpend:0};
+const SEED_EXP=[
+  [1,'2026-12-08','機票','交通',26514,'TWD',1,'bf','both'],
+  [2,'2026-12-08','首里城門票','門票',2000,'JPY',0.2057,'me','both'],
+  [3,'2026-12-08','飯店','住宿',22750,'TWD',1,'bf','both'],
+  [4,'2026-12-08','兒童王國','門票',6000,'JPY',0.2051,'me','both'],
+  [5,'2026-12-08','日本漫遊','其他',1040,'TWD',1,'me','me'],
+  [6,'2026-12-08','日本漫遊','其他',1040,'TWD',1,'bf','bf'],
+  [7,'2026-12-09','保險','保險',903,'TWD',1,'me','me'],
+  [8,'2026-12-09','保險','保險',903,'TWD',1,'bf','bf'],
+  [9,'2026-12-11','免洗內褲','購物',198,'TWD',1,'me','me']
+];
+function seedExpenses(){
+  return SEED_EXP.map(a=>({id:a[0],date:a[1],item:a[2],cat:a[3],amt:a[4],cur:a[5],
+    rate:a[6],rateStatus:a[5]==='JPY'?'fixed':'ok',rateDate:a[5]==='JPY'?a[1]:'',rateSrc:a[5]==='JPY'?'原始紀錄（匯入保留）':'',
+    payer:a[7],split:a[8],method:'none',card:'',applePay:false,physical:true,channel:'',billedTwd:null,fee:null,note:''}));
+}
+const SEED_TRIP=[
+ // day,time,title,cat,channel,est(JPY),status,spend,mapQuery,note
+ [1,'11:40','桃園出發 JX870','交通','',0,'',0,'桃園國際機場',''],
+ [1,'14:15','抵達沖繩（那霸機場）','交通','',0,'',0,'那覇空港',''],
+ [1,'16:00','OTS 臨空豐崎租車','交通','transport',33660,'pending',1,'OTSレンタカー 臨空豊崎営業所','預計 ¥33,660，現場付款'],
+ [1,'17:00','東急 STAY 沖繩那霸 入住','交通','transport',1500,'pending',1,'東急ステイ沖縄那覇','住宿費已付款（#003）；停車費約 ¥1,500／晚現場付'],
+ [1,'','Animate 國際通','購物','general',0,'',1,'アニメイト那覇国際通り店',''],
+ [1,'19:30','燒肉神社 牛一','餐飲','restaurant',0,'',1,'焼肉神社 牛一 那覇',''],
+ [1,'','國際通、唐吉訶德','購物','donki',0,'',1,'ドン・キホーテ 国際通り店',''],
+ [2,'','泊港魚市場','餐飲','restaurant',0,'',1,'泊いゆまち',''],
+ [2,'','漫畫倉庫 浦添店','購物','general',0,'',1,'マンガ倉庫 浦添店',''],
+ [2,'','土鍋飯 ぽかぽか 港川店','餐飲','restaurant',0,'',1,'土鍋ごはん ぽかぽか 港川',''],
+ [2,'','Houki Boshi 黑糖可麗露','餐飲','general',0,'',1,'ほうき星 黒糖カヌレ 港川',''],
+ [2,'','港川外人住宅','購物','general',0,'',1,'港川外人住宅街',''],
+ [2,'','美國村、Depot Island','購物','general',0,'',1,'デポアイランド 北谷',''],
+ [2,'','Sunset Beach 看夕陽','其他','',0,'',0,'北谷サンセットビーチ',''],
+ [2,'','Kijimuna 滑蛋塔可飯','餐飲','restaurant',0,'',1,'タコライスcafe きじむなぁ デポアイランド',''],
+ [2,'','沖繩兒童王國 跨年','門票','general',0,'paid',1,'沖縄こどもの国','門票已付款（#004），勿重複記帳'],
+ [3,'','波上宮','其他','general',0,'',1,'波上宮',''],
+ [3,'10:00','花彩琉裝體驗','門票','general',10000,'pending',1,'花彩 琉装体験 那覇','¥10,000。已有約 NT$2,060 的信用卡授權通知，現場請確認是否僅為預授權，避免重複付款'],
+ [3,'','ポーたま 牧志市場店','餐飲','restaurant',0,'',1,'ポーたま 牧志市場店',''],
+ [3,'','PARCO CITY','購物','mall',0,'',1,'サンエー浦添西海岸 PARCO CITY',''],
+ [3,'','吉伊卡哇商品區','購物','mall',0,'',1,'サンエー浦添西海岸 PARCO CITY','PARCO CITY 內'],
+ [3,'','Fruit Gathering：YSL、NARS','購物','mall',0,'',1,'フルーツギャザリング PARCO CITY',''],
+ [3,'','獅薩商品','購物','general',0,'',1,'シーサー 雑貨 那覇',''],
+ [3,'20:00','琉球酒場 夢幻','餐飲','restaurant',0,'reserve',1,'琉球酒場 夢幻 那覇','待預約確認'],
+ [4,'10:00','AEON 永旺來客夢','購物','aeon',0,'',1,'イオンモール沖縄ライカム',''],
+ [4,'','寶可夢中心','購物','mall',0,'',1,'ポケモンセンターオキナワ','AEON 內櫃位，請款商家需確認'],
+ [4,'','林檎堂 蘋果糖','餐飲','general',0,'',1,'林檎堂 りんご飴 沖縄',''],
+ [4,'','by The Shrimp 蝦蝦飯','餐飲','restaurant',0,'',1,'by The Shrimp 沖縄',''],
+ [4,'','瀨長島 Umikaji Terrace','購物','general',0,'',1,'瀬長島ウミカジテラス',''],
+ [4,'','BOOKOFF 那霸小祿','購物','general',0,'',1,'BOOKOFF 那覇小禄店',''],
+ [4,'19:30','肉匠將 石垣牛','餐飲','restaurant',0,'',1,'肉匠 将 石垣牛 那覇',''],
+ [4,'','唐吉訶德 壺川店','購物','donki',0,'',1,'MEGAドン・キホーテ 那覇壺川店',''],
+ [5,'10:00','達摩寺 西來院','其他','general',0,'',1,'首里 達磨寺 西来院',''],
+ [5,'11:30','首里茶房 美里うどぅん','餐飲','restaurant',0,'reserve',1,'首里茶房 美里うどぅん','待預約確認'],
+ [5,'13:00','首里城','門票','general',0,'paid',1,'首里城公園','門票已付款（#002），勿重複記帳'],
+ [5,'','獅薩出張所','購物','general',0,'',1,'シーサー 出張所 那覇',''],
+ [5,'','淳久堂','購物','general',0,'',1,'ジュンク堂書店 那覇店',''],
+ [5,'','駿河屋','購物','general',0,'',1,'駿河屋 那覇',''],
+ [5,'','DAISO、扭蛋','購物','general',0,'',1,'ダイソー 那覇',''],
+ [5,'','0% NAHA 吉伊卡哇','購物','general',0,'',1,'0% NAHA',''],
+ [5,'','POP MART','購物','general',0,'',1,'POP MART 那覇',''],
+ [5,'20:30','食彩酒房 まつもと','餐飲','restaurant',0,'',1,'食彩酒房 まつもと 那覇',''],
+ [6,'08:00','飯店退房','住宿','',0,'',0,'東急ステイ沖縄那覇',''],
+ [6,'','ENEOS 豐崎加油','交通','transport',0,'',1,'ENEOS 豊崎',''],
+ [6,'09:00','OTS 還車','交通','',0,'check',0,'OTSレンタカー 臨空豊崎営業所','還車時間待核對'],
+ [6,'','那霸機場購物','購物','general',0,'',1,'那覇空港 国際線',''],
+ [6,'15:25','JX871 回台灣','交通','',0,'',0,'那覇空港',''],
+ [6,'16:10','抵達台灣','交通','',0,'',0,'桃園國際機場','']
+];
+function seedTrip(){return SEED_TRIP.map((a,i)=>({id:i+1,day:a[0],time:a[1],title:a[2],cat:a[3],channel:a[4],est:a[5],status:a[6],spend:!!a[7],q:a[8],note:a[9]}));}
+function fresh(){
+  const trip=seedTrip();
+  return {schema:SCHEMA,seeded:true,nextId:10,expenses:seedExpenses(),cfg:Object.assign({},DEF_CFG),used:Object.assign({},DEF_USED),
+    cashRate:null,trip,nextTripId:trip.length+1,fx:{latest:null,cache:{}}};
+}
+
+/* ---------- 工具 ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round(n*100)/100;
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const nt=n=>(n<0?'-':'')+'NT$'+fmt(Math.abs(n));
+const yen=n=>'¥'+fmt(n);
+const pct=x=>(Math.round(x*1000)/10)+'%';
+const idTag=id=>'#'+String(id).padStart(3,'0');
+const num=v=>{if(v===''||v==null)return null;const n=Number(v);return isFinite(n)?n:null;};
+function todayTW(){
+  try{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    const g=t=>p.find(x=>x.type===t).value;return g('year')+'-'+g('month')+'-'+g('day');}
+  catch(e){const d=new Date(Date.now()+8*3600e3);return d.toISOString().slice(0,10);}
+}
+function addDays(s,n){const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function diffDays(a,b){return Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/864e5);}
+const WD='日一二三四五六';
+function dLabel(s){const d=new Date(s+'T00:00:00Z');return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+'（'+WD[d.getUTCDay()]+'）';}
+function dayDate(n){return addDays(TRIP_START,n-1);}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2600);}
+
+/* ---------- 儲存 ---------- */
+let storageOK=true, S;
+function probeStorage(){try{localStorage.setItem(KEY+'.probe','1');localStorage.removeItem(KEY+'.probe');return true;}catch(e){return false;}}
+function normPerson(v){return (v==='bf'||v==='男友')?'bf':'me';}
+function normExp(e,i){
+  const cur=(e.cur||e.currency||e['幣別']||'TWD').toUpperCase()==='JPY'?'JPY':'TWD';
+  const split0=e.split||e['分攤對象']||'both';
+  const split=(split0==='both'||/兩人/.test(split0))?'both':normPerson(split0);
+  const mm={cash:'cash',card:'card',other:'other',none:'none','現金':'cash','信用卡':'card','其他':'other','未記錄':'none'};
+  const rate=num(e.rate!=null?e.rate:e['匯率']);
+  let st=e.rateStatus;
+  if(!st){st=cur==='TWD'?'ok':(rate?'fixed':'pending');}
+  return {id:Number(e.id||String(e.no||e['編號']||'').replace('#',''))||(i+1),
+    date:String(e.date||e['日期']||todayTW()).replace(/\//g,'-'),
+    item:e.item||e.name||e['品項']||'',cat:CATS.includes(e.cat)?e.cat:(CATS.includes(e.category)?e.category:'其他'),
+    amt:Number(e.amt!=null?e.amt:(e.amount!=null?e.amount:e['金額']))||0,cur,
+    rate:cur==='TWD'?1:rate,rateStatus:st,rateDate:e.rateDate||'',rateSrc:e.rateSrc||(st==='fixed'?'原始紀錄（匯入保留）':''),
+    payer:normPerson(e.payer||e['付款人']),split,method:mm[e.method]||'none',card:CARDS[e.card]?e.card:'',
+    applePay:!!e.applePay,physical:e.physical!==false,channel:CHANNELS[e.channel]?e.channel:'',
+    billedTwd:num(e.billedTwd),fee:num(e.fee),note:e.note||e['備註']||''};
+}
+function migrate(d){
+  const f=fresh();
+  if(!d||typeof d!=='object')return f;
+  const out={schema:SCHEMA,seeded:true};
+  out.cfg=Object.assign({},DEF_CFG,d.cfg||{});
+  out.used=Object.assign({},DEF_USED,d.used||{});
+  for(const k in out.used){out.used[k]=Number(out.used[k])||0;}
+  out.cashRate=num(d.cashRate)>0?num(d.cashRate):null;
+  out.expenses=Array.isArray(d.expenses)?d.expenses.map(normExp):f.expenses;
+  const maxId=out.expenses.reduce((m,e)=>Math.max(m,e.id),0);
+  out.nextId=Math.max(Number(d.nextId)||0,maxId+1,1);
+  out.trip=Array.isArray(d.trip)?d.trip.map((t,i)=>({id:t.id||i+1,day:Math.min(6,Math.max(1,Number(t.day)||1)),time:t.time||'',title:t.title||'',
+    cat:CATS.includes(t.cat)?t.cat:'其他',channel:CHANNELS[t.channel]?t.channel:'',est:Number(t.est)||0,status:t.status||'',spend:t.spend!==false,q:t.q||t.title||'',note:t.note||''})):f.trip;
+  out.nextTripId=Math.max(Number(d.nextTripId)||0,out.trip.reduce((m,t)=>Math.max(m,t.id),0)+1);
+  out.fx={latest:(d.fx&&d.fx.latest)||null,cache:(d.fx&&d.fx.cache)||{}};
+  return out;
+}
+function load(){
+  storageOK=probeStorage();
+  if(storageOK){try{const raw=localStorage.getItem(KEY);if(raw)return migrate(JSON.parse(raw));}catch(e){console.warn(e);}}
+  return fresh(); // 只有第一次（沒有任何既存資料）才帶入 9 筆預設紀錄
+}
+function save(){
+  _replay=null;
+  try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true;}catch(e){storageOK=false;}
+}
+
+/* ============================================================
+   匯率
+   ============================================================ */
+const FX_HOSTS=[
+  d=>['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@'+d+'/v1/currencies/jpy.json','currency-api（jsDelivr）'],
+  d=>['https://'+d+'.currency-api.pages.dev/v1/currencies/jpy.json','currency-api（Cloudflare）']
+];
+async function fetchJson(url,ms){
+  const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms||9000);
+  try{const r=await fetch(url,{signal:ac.signal,cache:'no-store'});
+    if(!r.ok){const e=new Error('HTTP '+r.status);e.http=r.status;throw e;}
+    return await r.json();
+  }finally{clearTimeout(t);}
+}
+// 回傳 {rate,date,src}；失敗丟出 {code:'future'|'network'|'nodata'}，絕不回傳假匯率
+async function fxQuery(tag){
+  let net=0;
+  for(const h of FX_HOSTS){
+    const [url,src]=h(tag);
+    try{const j=await fetchJson(url);
+      const rate=j&&j.jpy&&j.jpy.twd;
+      if(typeof rate==='number'&&rate>0&&rate<5)return {rate:Math.round(rate*1e6)/1e6,date:j.date||tag,src};
+    }catch(e){if(!e.http)net++;}
+  }
+  throw {code:net===FX_HOSTS.length?'network':'nodata'};
+}
+async function fxForDate(date){
+  if(S.fx.cache[date])return S.fx.cache[date];
+  if(date>todayTW())throw {code:'future'};
+  for(let i=0;i<=7;i++){ // 當日無報價則往前找最近一個有報價的日期
+    const d=addDays(date,-i);
+    try{const q=await fxQuery(d);
+      const rec={rate:q.rate,date:q.date,src:q.src,asked:date};
+      S.fx.cache[date]=rec;save();return rec;
+    }catch(e){if(e.code==='network')throw e;}
+  }
+  throw {code:'nodata'};
+}
+let fxState='idle';
+async function fxLatest(force){
+  const L=S.fx.latest;
+  if(!force&&L&&Date.now()-L.at<3*3600e3){fxState='ok';return L;}
+  fxState='loading';render();
+  try{const q=await fxQuery('latest');S.fx.latest={rate:q.rate,date:q.date,src:q.src,at:Date.now()};fxState='ok';save();}
+  catch(e){fxState='fail';}
+  render();return S.fx.latest;
+}
+function refRate(){return (S.fx.latest&&S.fx.latest.rate)||null;}
+const fxBusy={};
+async function resolveRate(id){
+  const e=S.expenses.find(x=>x.id===id);
+  if(!e||e.cur!=='JPY'||!['pending','fail','future'].includes(e.rateStatus)||fxBusy[id])return;
+  fxBusy[id]=1;
+  try{const q=await fxForDate(e.date);
+    const cur=S.expenses.find(x=>x.id===id);
+    if(cur&&cur.date===e.date&&['pending','fail','future'].includes(cur.rateStatus)){
+      cur.rate=q.rate;cur.rateDate=q.date;cur.rateSrc=q.src;cur.rateStatus='ok';}
+  }catch(err){
+    const cur=S.expenses.find(x=>x.id===id);
+    if(cur&&['pending','fail','future'].includes(cur.rateStatus)){cur.rate=null;cur.rateStatus=err&&err.code==='future'?'future':'fail';}
+  }
+  delete fxBusy[id];save();render();
+}
+function resolveAllPending(includeFailed){
+  S.expenses.forEach(e=>{if(e.cur==='JPY'&&(e.rateStatus==='pending'||(includeFailed&&['fail','future'].includes(e.rateStatus))))resolveRate(e.id);});
+}
+
+/* ============================================================
+   金額計算
+   ============================================================ */
+function effRate(e){
+  if(e.cur==='TWD')return 1;
+  if(e.rateStatus==='cash')return S.cashRate||null;      // 現金：一律用使用者的實際換匯匯率
+  if(['ok','manual','fixed'].includes(e.rateStatus)&&e.rate>0)return e.rate;
+  return null;                                             // 待查／失敗：不可當成 0 元
+}
+function baseTwd(e){ // 不含手續費的台幣金額；無匯率時回傳 null
+  if(e.cur==='TWD')return e.amt;
+  if(e.billedTwd!=null)return e.billedTwd;                // 銀行實際請款金額優先
+  const r=effRate(e);return r==null?null:r2(e.amt*r);
+}
+function feeRate(card){const k={ct:'feeCt',ub:'feeUb',es:'feeEs',ts:'feeTs'}[card];return k?Number(S.cfg[k])||0:1.5;}
+function feeOf(e){
+  if(e.fee!=null)return e.fee;
+  if(e.cur==='JPY'&&e.method==='card'){const t=baseTwd(e);return t==null?0:r2(t*feeRate(e.card)/100);}
+  return 0;
+}
+function costOf(e){ // 分帳金額
+  const t=baseTwd(e);if(t==null)return null;
+  let c=t+(S.cfg.feeInSplit?feeOf(e):0);
+  if(S.cfg.rewardOffset){const rr=replay().res[e.id];if(rr)c-=rr.reward;}
+  return r2(c);
+}
+function rateInfo(e){
+  if(e.cur==='TWD')return '';
+  if(e.billedTwd!=null)return yen(e.amt)+'｜已填銀行實際入帳 '+nt(e.billedTwd);
+  const r=effRate(e);
+  const st=e.rateStatus;
+  if(st==='cash')return r?yen(e.amt)+' × '+r+'（現金換匯匯率）':yen(e.amt)+'｜待補現金匯率';
+  if(st==='pending')return yen(e.amt)+'｜匯率查詢中…';
+  if(st==='fail')return yen(e.amt)+'｜匯率查詢失敗';
+  if(st==='future')return yen(e.amt)+'｜消費日尚未到，暫無當日匯率';
+  let s=yen(e.amt)+' × '+r+'（';
+  if(st==='ok')s+=(e.rateDate&&e.rateDate!==e.date?'採 '+e.rateDate+' 報價；':'')+'參考匯率 '+e.rateSrc;
+  else s+=e.rateSrc||'手動輸入';
+  return s+'）';
+}
+function settle(list){
+  const paid={me:0,bf:0},owe={me:0,bf:0};let total=0,shared=0;const pend=[];
+  (list||S.expenses).forEach(e=>{
+    const c=costOf(e);if(c==null){pend.push(e);return;}
+    total+=c;paid[e.payer]+=c;
+    if(e.split==='both'){owe.me+=c/2;owe.bf+=c/2;shared+=c;}else owe[e.split]+=c;
+  });
+  const net=r2(owe.me-paid.me); // >0：我應付男友
+  return {paid,owe,total:r2(total),shared:r2(shared),net,pend};
+}
+function settleText(st){
+  const n=Math.round(st.net);
+  if(n>0)return '我應付男友 '+nt(n);
+  if(n<0)return '男友應付我 '+nt(-n);
+  return '目前已結清 🎉';
+}
+
+/* ============================================================
+   信用卡回饋引擎
+   各優惠「分開的額度桶」；月上限／帳單期上限／活動期間上限／無上限分別處理
+   ============================================================ */
+function tsPeriod(d){
+  const sd=Number(S.cfg.tsStmtDay);if(!sd)return 'trip';
+  let y=+d.slice(0,4),m=+d.slice(5,7);const day=+d.slice(8,10);
+  if(day>sd){m++;if(m>12){m=1;y++;}}
+  return y+'-'+String(m).padStart(2,'0');
+}
+function esPlanOf(month){return month==='2027-01'?(S.cfg.esPlanJan||S.cfg.esPlan):S.cfg.esPlan;}
+function capOf(key){
+  if(key.startsWith('ct:'))return 500;
+  if(key.startsWith('es:'))return (PLAN[esPlanOf(key.slice(3))]||PLAN.simple).cap;
+  if(key.startsWith('ts:'))return Number(S.cfg.tsCap)||0;
+  return {ubDecApple:600,ubDecPrior:200,ubDecShop:600,ubDecExtra:1000,ubJanApple:600,ubJanShop:600}[key]||0;
+}
+function baseUsage(){ // 出國前已使用（手動輸入）的額度
+  const u=S.used,U={};
+  U['ct:2026-12']=u.ct;U['ct:2027-01']=u.ctJan;
+  ['ubDecApple','ubDecPrior','ubDecShop','ubDecExtra','ubDecSpend','ubJanApple','ubJanShop','ubJanAuto'].forEach(k=>U[k]=u[k]);
+  U['es:2026-12']=u.esDec;U['es:2027-01']=u.esJan;
+  const p1=tsPeriod(TRIP_START),p2=tsPeriod(TRIP_END);
+  U['ts:'+p1]=u.tsDec;if(p2!==p1)U['ts:'+p2]=u.tsJan;
+  return U;
+}
+function calc(card,tx,U){
+  const c=S.cfg,m=tx.date.slice(0,7),A=tx.twd,jp=tx.cur==='JPY';
+  let ch=tx.channel||'general';if(!jp)ch='domestic';else if(ch==='domestic')ch='general';
+  const phys=jp&&ch!=='online'&&tx.physical!==false;
+  const transport=ch==='transport';
+  const r={card,parts:[],flags:[],warn:[],pot:[],bps:[],reward:0,verified:true,twd:A};
+  const add=(label,rate,amt,x)=>{r.parts.push(Object.assign({label,rate,amt},x||{}));r.reward+=amt;};
+  const capR=(key,label,rate,elig,off,unit)=>{ // 以「回饋額」為上限的加碼：超過部分自動分段
+    const cap=capOf(key),u=U[key]||0,left=Math.max(0,cap-u);
+    r.bps.push((off||0)+left/rate);
+    if(elig<=0)return;
+    const want=elig*rate,got=Math.min(want,left);U[key]=u+got;
+    add(label,rate,got,{cap,leftAfter:left-got,unit,partial:want-got>0.005,out:left<=0.005,key});
+  };
+  const fin=()=>{r.fee=jp?A*feeRate(card)/100:0;r.net=r.reward-r.fee;r.pct=A?r.reward/A:0;r.netPct=A?r.net/A:0;return r;};
+  const D=m==='2026-12',J=m==='2027-01';
+  if(!D&&!J){r.verified=false;r.warn.push('此日期不在已複核的權益期間（2026/12、2027/01），未估算回饋');return fin();}
+
+  if(card==='ct'){
+    if(J&&!c.ctJan){r.verified=false;r.warn.push('2027 年權益截至 '+RULES_CHECKED+' 尚未見官方公告（現行活動至 2026/12/31），依規則不計入回饋');return fin();}
+    if(!jp){add('國內一般消費',0.01,A*0.01);}
+    else{
+      add('國外一般消費（無上限）',0.02,A*0.02);
+      if(phys){
+        add('國外實體商店（無上限）',0.01,A*0.01);
+        if(c.ct)capR('ct:'+m,'國外實體商店加碼',0.08,A,0,'點');
+        else r.pot.push('確認符合加碼資格後可再 +8%（每月上限 500 點）');
+        r.flags.push('中信 APP 需已連結 uniopen 會員；加碼活動請在 APP 確認是否需先領券');
+        r.flags.push('刷實體卡或 Apple Pay 感應皆可；條碼支付不算實體');
+      }else r.warn.push('網路／條碼支付不算海外實體，僅 2%');
+    }
+    if(J)r.warn.push('2027 權益為你手動確認開啟，請以官方公告為準');
+    return fin();
+  }
+  if(card==='ub'){
+    if(!jp){
+      add('國內一般消費（無上限）',0.01,A*0.01);
+      if(J){if(c.ubJanAuto)add('聯邦帳戶自扣加碼（國內）',0.01,A*0.01);else r.pot.push('綁定聯邦帳戶自扣並登錄，國內可再 +1%');}
+      return fin();
+    }
+    add('日圓消費基本回饋（無上限）',0.025,A*0.025);
+    r.flags.push('帳單需以日圓請款（結帳時選日圓、不要選台幣 DCC）');
+    const shopOK=phys&&(['conv','aeon','bic'].includes(ch)||(ch==='donki'&&(D||c.ubJanDonki)));
+    const apOK=phys&&tx.applePay&&!transport&&A>=100;
+    if(D){
+      if(apOK){
+        if(c.ubDecApple)capR('ubDecApple','Apple Pay 登錄加碼',0.015,A,0,'元');else r.pot.push('完成行動支付活動登錄，Apple Pay 可再 +1.5%（月上限 NT$600）');
+        if(c.ubDecPrior)capR('ubDecPrior','前期帳單滿 3 萬加碼',0.01,A,0,'元');else r.pot.push('前月聯邦帳單滿 3 萬，Apple Pay 可再 +1%（月上限 NT$200）');
+      }
+      if(shopOK)capR('ubDecShop','日本 11 大熱門商店加碼（7/1–12/31 共用額度）',0.03,A,0,'元');
+      if(phys){
+        const before=U.ubDecSpend||0;U.ubDecSpend=before+A;
+        if(c.ubDecExtra){const start=Math.max(0,15000-before);r.bps.push(start);
+          capR('ubDecExtra','海外實體滿額加碼（當月超過 NT$15,000 的部分）',0.03,Math.max(0,A-start),start,'元');
+          r.flags.push('滿額加碼需當月登錄且每月限量名額，未搶到名額則無此加碼');
+          if(A-start<=0)r.warn.push('本月海外實體消費尚未超過 NT$15,000，滿額加碼尚未起算');
+        }else r.pot.push('登錄「海外實體滿額加碼」後，當月超過 NT$15,000 的部分可再 +3%（月上限 NT$1,000，限量）');
+      }
+    }else{
+      if(phys&&!transport){
+        if(c.ubJanAuto){add('聯邦帳戶自扣加碼（日本實體，無上限）',0.01,A*0.01);U.ubJanAuto=(U.ubJanAuto||0)+A*0.01;}
+        else r.pot.push('綁定聯邦存款帳戶自動扣繳並登錄，日本實體可再 +1%');
+      }
+      if(apOK){if(c.ubJanApple)capR('ubJanApple','Apple Pay／Google Pay 加碼',0.025,A,0,'元');else r.pot.push('完成行動支付活動登錄，Apple Pay 可再 +2.5%（月上限 NT$600）');}
+      if(shopOK)capR('ubJanShop','日本指定熱門商店加碼（1/1–6/30 共用額度）',0.03,A,0,'元');
+      if(phys&&ch==='donki'&&!c.ubJanDonki)r.warn.push('2027 年指定通路是否仍含唐吉訶德未能確認，未計入 3% 加碼');
+    }
+    if(ch==='mall')r.warn.push('商場內櫃位以實際請款商家認定，未計入指定通路 3% 加碼');
+    if(phys&&tx.applePay&&transport)r.warn.push('交通類交易不適用行動支付加碼');
+    if(phys&&tx.applePay&&A<100)r.warn.push('單筆未滿 NT$100，不適用行動支付加碼');
+    if(apOK&&(c.ubDecApple||c.ubDecPrior||c.ubJanApple))r.flags.push('Apple Pay 需走 JCB 感應；QUICPay 交易不適用加碼（2026 條款明載）');
+    if(!phys)r.warn.push('網路交易不適用實體／行動支付／指定通路加碼');
+    return fin();
+  }
+  if(card==='es'){
+    const b=c.esBase?0.01:0.003;
+    add(c.esBase?'一般消費（帳單e化＋玉山帳戶自扣，無上限）':'一般消費（僅帳單e化，無上限）',b,A*b);
+    if(!c.esBase)r.pot.push('完成玉山帳戶自動扣繳，一般消費可由 0.3% 升為 1%');
+    const pk=esPlanOf(m),P=PLAN[pk]||PLAN.simple;
+    if(phys){
+      if(pk==='any'&&!c.esAnyJp)r.pot.push('任意選需把「日本」選入 8 家指定消費才有 +2.5%');
+      else{capR('es:'+m,'百大指定消費加碼（'+P.n+'・日本實體）',P.r,A,0,'點');
+        r.flags.push('以每月最後一天的方案計算；本月方案：'+P.n+(pk==='up'?'（需已訂閱 UP選）':''));
+        r.flags.push('刷實體卡或綁 Apple Pay 皆可；第三方支付不算');}
+    }else if(jp)r.warn.push('網路交易不適用國外實體加碼，僅一般消費');
+    else r.warn.push('國內僅計一般消費；百大指定通路加碼未納入試算');
+    return fin();
+  }
+  if(card==='ts'){
+    add('基本回饋（無上限）',0.003,A*0.003);
+    if(jp){
+      const key='ts:'+tsPeriod(tx.date),cap=capOf(key),u=U[key]||0,left=Math.max(0,cap-u),elig=Math.min(A,left);
+      U[key]=u+elig;r.bps.push(left);
+      const rate=c.tsLevel?0.03:0.01;
+      add('玩旅刷加碼（'+(c.tsLevel?'LEVEL 2':'LEVEL 1')+'）',rate,elig*rate,{cap,leftAfter:left-elig,unit:'元（可享加碼的消費額）',partial:elig<A-0.005,out:left<=0.005,key});
+      r.flags.push('消費當天 23:59 前在 Richart Life 切換「玩旅刷」');
+      if(!c.tsLevel)r.pot.push('設定台新帳戶自動扣繳升為 LEVEL 2，海外可達 3.3%');
+      if(!c.tsStmtDay)r.warn.push('尚未設定結帳日：暫把整趟旅程視為同一期帳單計算加碼額度');
+    }else r.warn.push('國內消費依當天切換的方案而定，此處僅計基本 0.3%');
+    return fin();
+  }
+  return fin();
+}
+function cardExpenses(){
+  return S.expenses.filter(e=>e.method==='card'&&CARDS[e.card]).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id-b.id);
+}
+let _replay=null;
+// 由「出國前已用額度 + 全部刷卡紀錄」重新累計；每次都從頭算，所以修改／刪除不會重複累計
+function replay(excludeId){
+  if(excludeId==null&&_replay)return _replay;
+  const U=baseUsage(),res={},byCard={ct:0,ub:0,es:0,ts:0};let total=0;
+  // 這裡只用 baseTwd（不呼叫 costOf），避免與「回饋扣抵分帳」互相遞迴
+  cardExpenses().forEach(e=>{
+    if(e.id===excludeId)return;
+    const t=baseTwd(e);if(t==null){res[e.id]=null;return;}
+    const c=calc(e.card,{date:e.date,twd:t,cur:e.cur,channel:e.channel,physical:e.physical,applePay:e.applePay},U);
+    res[e.id]=c;byCard[e.card]+=c.reward;total+=c.reward;
+  });
+  const out={U,res,byCard,total};
+  if(excludeId==null)_replay=out;
+  return out;
+}
+function rank(tx,U0){
+  const out=Object.keys(CARDS).map(k=>calc(k,tx,Object.assign({},U0)));
+  out.sort((a,b)=>(b.verified-a.verified)||(b.net-a.net)||(a.flags.length-b.flags.length));
+  return out;
+}
+function bestSplit(tx,U0,ranked){
+  const A=tx.twd,ids=ranked.filter(x=>x.verified).map(x=>x.card);let best=null;
+  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+    const a=ids[i],b=ids[j];
+    const ca=calc(a,tx,Object.assign({},U0)),cb=calc(b,tx,Object.assign({},U0));
+    const cands=new Set();ca.bps.forEach(x=>cands.add(Math.floor(x)));cb.bps.forEach(x=>cands.add(Math.ceil(A-x)));
+    cands.forEach(x=>{
+      if(!(x>=100&&x<=A-100))return;
+      const U=Object.assign({},U0);
+      const ra=calc(a,Object.assign({},tx,{twd:x}),U),rb=calc(b,Object.assign({},tx,{twd:A-x}),U);
+      const net=ra.net+rb.net;
+      if(!best||net>best.net)best={a,b,x,rest:A-x,net,ra,rb};
+    });
+  }
+  return best&&best.net>ranked[0].net+1?best:null;
+}
+function quotaList(U){
+  const c=S.cfg,L=[];
+  const q=(card,label,key,unit,on,kind)=>{const cap=capOf(key),used=Math.min(cap,Math.max(0,U[key]||0));L.push({card,label,key,cap,used,left:Math.max(0,cap-used),unit,on,kind});};
+  q('ct','12 月 海外實體加碼 8%','ct:2026-12','點',c.ct,'每月上限');
+  q('ct','1 月 海外實體加碼（未公告）','ct:2027-01','點',c.ct&&c.ctJan,'每月上限');
+  q('ub','12 月 Apple Pay 登錄 1.5%','ubDecApple','元',c.ubDecApple,'每月上限');
+  q('ub','12 月 前期帳單滿額 1%','ubDecPrior','元',c.ubDecPrior,'每月上限');
+  q('ub','指定熱門商店 3%（2026/7–12）','ubDecShop','元',true,'活動期間上限');
+  q('ub','12 月 海外實體滿額 3%','ubDecExtra','元',c.ubDecExtra,'每月上限');
+  q('ub','1 月 行動支付 2.5%','ubJanApple','元',c.ubJanApple,'每月上限');
+  q('ub','指定熱門商店 3%（2027/1–6）','ubJanShop','元',true,'活動期間上限');
+  q('es','12 月 百大加碼（'+PLAN[esPlanOf('2026-12')].n+'）','es:2026-12','點',true,'每月上限');
+  q('es','1 月 百大加碼（'+PLAN[esPlanOf('2027-01')].n+'）','es:2027-01','點',true,'每月上限');
+  const p1=tsPeriod(TRIP_START),p2=tsPeriod(TRIP_END);
+  const pl=p=>p==='trip'?'本期帳單（未設結帳日）':p.replace('-','/')+' 結帳期';
+  q('ts','玩旅刷加碼消費額度・'+pl(p1),'ts:'+p1,'元消費',true,'每期帳單上限');
+  if(p2!==p1)q('ts','玩旅刷加碼消費額度・'+pl(p2),'ts:'+p2,'元消費',true,'每期帳單上限');
+  return L;
+}
+
+/* ============================================================
+   畫面
+   ============================================================ */
+let tab='home', tripDay=null, filt={date:'',payer:'',card:'',cat:'',split:''};
+let calcIn=null;
+function tripPhase(){
+  const t=todayTW();
+  if(t<TRIP_START)return {k:'before',n:diffDays(t,TRIP_START)};
+  if(t>TRIP_END)return {k:'after',n:diffDays(TRIP_END,t)};
+  return {k:'on',n:diffDays(TRIP_START,t)+1};
+}
+function scenarioDate(){const p=tripPhase();return p.k==='on'?todayTW():TRIP_START;}
+function renderHeader(){
+  const t=todayTW(),p=tripPhase();
+  $('#hdDate').textContent='台灣時間 '+t.replace(/-/g,'/')+' '+dLabel(t).replace(/.*（/,'（');
+  $('#hdTrip').textContent=p.k==='before'?'倒數 '+p.n+' 天':p.k==='on'?'旅程 Day '+p.n:'旅程已結束';
+  let b='';
+  if(!storageOK)b+='<div class="note bad">⚠️ 這個開啟方式無法把資料存到裝置（重新開啟後紀錄會消失）。請改用 HTTPS 網址開啟，或先到「設定」匯出備份。</div>';
+  $('#banner').innerHTML=b;
+}
+function quotaHtml(L){
+  return L.map(q=>{const p=q.cap?q.used/q.cap:1;const cls=q.left<=0?'out':p>=0.8?'low':'';
+    return '<div style="margin:8px 0"><div class="row small"><span>'+CARDS[q.card].icon+' '+esc(q.label)+' <span class="chip gray">'+q.kind+'</span></span></div>'+
+    '<div class="bar '+cls+'"><i style="width:'+Math.min(100,p*100)+'%"></i></div>'+
+    '<div class="row muted"><span>已用 '+fmt(q.used)+' / '+fmt(q.cap)+' '+q.unit+'</span><span class="num" style="color:'+(q.left<=0?'var(--bad)':'var(--ink)')+'">剩 '+fmt(q.left)+'</span></div></div>';
+  }).join('');
+}
+function recShort(date,jpy,channel){
+  const rate=refRate()||S.cashRate;if(!rate)return null;
+  const twd=jpy*rate,U=replay().U;
+  const a=rank({date,twd,cur:'JPY',channel,physical:true,applePay:true},U)[0];
+  const b=rank({date,twd,cur:'JPY',channel,physical:true,applePay:false},U)[0];
+  const top=a.net>b.net+0.5?a:b;
+  if(!top.verified)return null;
+  return {top,pay:a.net>b.net+0.5?'用 Apple Pay':'實體卡或 Apple Pay 皆可',twd};
+}
+function pageHome(){
+  const st=settle(),rp=replay(),p=tripPhase(),t=todayTW();
+  const L=quotaList(rp.U).filter(q=>q.on);
+  const off=quotaList(rp.U).filter(q=>!q.on).length;
+  const sd=scenarioDate(),rs=recShort(sd,10000,'general');
+  const day=p.k==='on'?p.n:(p.k==='before'?1:0);
+  const items=day?S.trip.filter(x=>x.day===day):[];
+  const fx=S.fx.latest;
+  let h='';
+  h+='<div class="card hero"><div class="deco">🌺🐠</div><div class="muted">台灣今天 '+t.replace(/-/g,'/')+'</div>'+
+     '<div class="big">'+(p.k==='before'?'再 '+p.n+' 天出發！':p.k==='on'?'旅程第 '+p.n+' 天':'旅程結束 '+p.n+' 天')+'</div>'+
+     '<div class="small">12/30（三）→ 1/4（一）・六天五夜・東急 STAY 沖繩那霸</div></div>';
+  h+='<div class="card"><h2><span class="tape">💰 消費總覽</span></h2><div class="grid2">'+
+     '<div class="stat" style="grid-column:1/3"><span>累計消費</span><b>'+nt(st.total)+'</b></div>'+
+     '<div class="stat"><span>我的消費（應負擔）</span><b>'+nt(st.owe.me)+'</b></div>'+
+     '<div class="stat"><span>男友的消費（應負擔）</span><b>'+nt(st.owe.bf)+'</b></div>'+
+     '<div class="stat"><span>我實際付款</span><b>'+nt(st.paid.me)+'</b></div>'+
+     '<div class="stat"><span>男友實際付款</span><b>'+nt(st.paid.bf)+'</b></div></div>'+
+     '<div class="settle">'+settleText(st)+'</div>'+
+     (st.pend.length?'<div class="note">有 '+st.pend.length+' 筆日圓消費尚無匯率（合計 '+yen(st.pend.reduce((s,e)=>s+e.amt,0))+'），暫未計入分帳。</div>':'')+
+     '<div style="margin-top:10px"><button data-act="exp-new" style="width:100%">＋ 快速新增消費</button></div></div>';
+  h+='<div class="card yellow"><h2><span class="tape">💳 今日推薦</span><span class="chip">'+(p.k==='on'?'今天':'出發日')+' '+dLabel(sd)+'</span></h2>';
+  if(rs){h+='<div class="row"><b style="font-size:17px">'+CARDS[rs.top.card].icon+' '+CARDS[rs.top.card].name+'</b><span class="chip ok">淨回饋 '+pct(rs.top.netPct)+'</span></div>'+
+     '<div class="muted">以日本一般實體商店刷 ¥10,000（約 '+nt(rs.twd)+'）試算・'+rs.pay+'</div>';}
+  else h+='<div class="muted">需要日圓參考匯率才能試算，請按下方「重新查詢」或到設定填現金換匯匯率。</div>';
+  h+='<div style="margin-top:8px"><button class="sec mini" data-tab="cards">開啟刷卡試算器 →</button></div></div>';
+  h+='<div class="card sea"><h2><span class="tape">🎁 信用卡回饋</span></h2>'+
+     '<div class="grid2"><div class="stat" style="grid-column:1/3"><span>已記錄刷卡的累計預估回饋</span><b>'+fmt(rp.total)+' 元／點</b></div>'+
+     Object.keys(CARDS).map(k=>'<div class="stat"><span>'+CARDS[k].icon+' '+CARDS[k].name+'</span><b>'+fmt(rp.byCard[k])+'</b></div>').join('')+'</div>'+
+     '<h2 style="margin-top:14px"><span class="tape">📊 剩餘回饋額度</span></h2>'+quotaHtml(L)+
+     (off?'<div class="muted">另有 '+off+' 項優惠尚未確認資格，未列入（可到信用卡頁開啟）。</div>':'')+'</div>';
+  h+='<div class="card blue"><h2><span class="tape">🗓️ '+(p.k==='on'?'今日行程':p.k==='before'?'出發日行程預覽':'旅遊行程')+'</span>'+(day?'<span class="chip blue">DAY '+day+'｜'+dLabel(dayDate(day))+'</span>':'')+'</h2>';
+  if(items.length)h+=items.map(x=>'<div class="row small" style="padding:4px 0;border-bottom:1px dashed var(--line)"><span>'+(x.time?'<b>'+esc(x.time)+'</b>　':'')+esc(x.title)+'</span>'+statusChip(x.status)+'</div>').join('');
+  else h+='<div class="muted">旅程已結束，辛苦了 🌴</div>';
+  h+='<div style="margin-top:8px"><button class="sec mini" data-tab="trip">看完整行程 →</button></div></div>';
+  h+='<div class="card"><h2><span class="tape">💴 日圓參考匯率</span></h2>';
+  if(fxState==='loading')h+='<div>查詢中…</div>';
+  else if(fx)h+='<div class="row"><b style="font-size:20px" class="num">1 JPY = '+fx.rate+' TWD</b><span class="chip '+(fxState==='fail'?'warn':'ok')+'">'+esc(fx.date)+'</span></div><div class="muted">來源：'+esc(fx.src)+'（市場參考價，非銀行牌告）'+(fxState==='fail'?'<br>⚠️ 最新查詢失敗，顯示的是上次成功取得的匯率。':'')+'</div>';
+  else h+='<div class="note bad">匯率查詢失敗（沒有取得任何報價）。</div>';
+  h+='<div class="row" style="margin-top:8px"><span class="muted">現金換匯匯率：'+(S.cashRate?'1 JPY = '+S.cashRate+' TWD':'尚未填寫')+'</span><button class="sec mini" data-act="fx-refresh">重新查詢</button></div></div>';
+  return h;
+}
+function statusChip(s){return s==='paid'?'<span class="chip ok">已付款</span>':s==='pending'?'<span class="chip warn">待付款</span>':s==='reserve'?'<span class="chip pink">待預約確認</span>':s==='check'?'<span class="chip gray">待核對</span>':'';}
+function filtered(){
+  return S.expenses.filter(e=>(!filt.date||e.date===filt.date)&&(!filt.payer||e.payer===filt.payer)&&
+    (!filt.card||(filt.card==='none'?!(e.method==='card'&&e.card):(e.method==='card'&&e.card===filt.card)))&&(!filt.cat||e.cat===filt.cat)&&(!filt.split||e.split===filt.split))
+    .sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.id-a.id);
+}
+function pageSplit(){
+  const st=settle(),rp=replay(),list=filtered();
+  const dates=[...new Set(S.expenses.map(e=>e.date))].sort();
+  const opt=(v,l,cur)=>'<option value="'+v+'"'+(cur===v?' selected':'')+'>'+l+'</option>';
+  let h='<div class="card"><h2><span class="tape">🧮 分帳結算</span></h2>'+
+    '<div class="grid2"><div class="stat"><span>我實際付款</span><b>'+nt(st.paid.me)+'</b></div><div class="stat"><span>男友實際付款</span><b>'+nt(st.paid.bf)+'</b></div>'+
+    '<div class="stat"><span>我應負擔</span><b>'+nt(st.owe.me)+'</b></div><div class="stat"><span>男友應負擔</span><b>'+nt(st.owe.bf)+'</b></div>'+
+    '<div class="stat"><span>累計消費</span><b>'+nt(st.total)+'</b></div><div class="stat"><span>共同消費</span><b>'+nt(st.shared)+'</b></div></div>'+
+    '<div class="settle">'+settleText(st)+'</div>'+
+    '<div class="muted" style="margin-top:6px">共同消費各半、個人消費自付。'+(S.cfg.rewardOffset?'已設定：信用卡回饋自分帳金額扣除。':'信用卡回饋獨立統計，不扣分帳款。')+(S.cfg.feeInSplit?'海外手續費計入分帳。':'')+'</div>';
+  if(st.pend.length)h+='<div class="note">⏳ '+st.pend.length+' 筆尚無匯率、未計入：'+st.pend.map(e=>idTag(e.id)).join('、')+'　<button class="sec mini" data-act="fx-retry-all">重試查詢</button></div>';
+  h+='</div>';
+  h+='<div class="card blue"><h2><span class="tape">🔍 篩選</span>'+(Object.values(filt).some(Boolean)?'<button class="sec mini" data-act="filt-clear">清除</button>':'')+'</h2><div class="grid2">'+
+    '<select data-filt="date">'+opt('','全部日期',filt.date)+dates.map(d=>opt(d,dLabel(d),filt.date)).join('')+'</select>'+
+    '<select data-filt="payer">'+opt('','全部付款人',filt.payer)+opt('me','我付',filt.payer)+opt('bf','男友付',filt.payer)+'</select>'+
+    '<select data-filt="card">'+opt('','全部卡別',filt.card)+Object.keys(CARDS).map(k=>opt(k,CARDS[k].name,filt.card)).join('')+opt('none','非刷卡／未記錄',filt.card)+'</select>'+
+    '<select data-filt="cat">'+opt('','全部類別',filt.cat)+CATS.map(c=>opt(c,c,filt.cat)).join('')+'</select>'+
+    '<select data-filt="split" style="grid-column:1/3">'+opt('','全部分攤對象',filt.split)+opt('both','兩人均分',filt.split)+opt('me','我',filt.split)+opt('bf','男友',filt.split)+'</select></div></div>';
+  const sum=list.reduce((s,e)=>s+(costOf(e)||0),0);
+  h+='<div class="card"><h2><span class="tape">🧾 消費明細</span><span class="chip">'+list.length+' 筆・'+nt(sum)+'</span></h2>';
+  if(!list.length)h+='<div class="muted">沒有符合的紀錄。</div>';
+  list.forEach(e=>{
+    const c=costOf(e),rr=rp.res[e.id],fee=feeOf(e);
+    h+='<div class="exp"><div class="t"><span><span class="idb">'+idTag(e.id)+'</span>'+esc(e.item||'（未命名）')+'</span><span class="num">'+(c==null?'<span class="chip warn">待補匯率</span>':nt(c))+'</span></div>'+
+      '<div class="muted">'+dLabel(e.date)+'・'+e.cat+'・'+PEOPLE[e.payer]+'付・'+SPLITS[e.split]+'・'+METHODS[e.method]+
+      (e.method==='card'?'／'+(e.card?CARDS[e.card].name:'卡別未記錄')+(e.applePay?'／Apple Pay':''):'')+'</div>'+
+      (e.cur==='JPY'?'<div class="muted">'+esc(rateInfo(e))+(fee?'｜手續費 '+nt(fee)+(e.fee==null?'（估）':''):'')+'</div>':'')+
+      (e.method==='card'&&e.card&&e.channel?'<div class="muted">通路：'+CHANNELS[e.channel]+'</div>':'')+
+      (rr?'<div class="muted">🎁 預計回饋 '+fmt(rr.reward)+'（'+pct(rr.pct)+'）'+(rr.verified?'':'・未複核期間')+'</div>':'')+
+      (e.note?'<div class="muted">📝 '+esc(e.note)+'</div>':'')+
+      '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="sec mini" data-act="exp-edit" data-id="'+e.id+'">✏️ 修改</button><button class="sec mini" data-act="exp-del" data-id="'+e.id+'">🗑️ 刪除</button>'+
+      (['fail','future','pending'].includes(e.rateStatus)&&e.billedTwd==null?'<button class="blue mini" data-act="fx-retry" data-id="'+e.id+'">🔄 重試匯率</button>':'')+'</div></div>';
+  });
+  h+='</div>';
+  return h;
+}
+function initCalc(){
+  if(calcIn)return;
+  calcIn={date:scenarioDate(),amt:10000,cur:'JPY',channel:'general',physical:true,applePay:true,rate:'',rateNote:'',rateAuto:true};
+}
+function recCard(r,i,cur){
+  const C=CARDS[r.card];
+  let h='<div class="rec '+(i===0?'r1':'')+'"><div class="hd"><span>'+(i<3?['🥇 第一推薦','🥈 第二推薦','🥉 第三推薦'][i]:'其他')+'｜'+C.icon+' '+C.name+'</span>'+
+    (r.verified?'<span class="chip '+(r.net>=0?'ok':'bad')+'">淨 '+pct(r.netPct)+'</span>':'<span class="chip gray">未計入</span>')+'</div>';
+  if(r.verified){
+    h+='<div class="grid2 small" style="margin-top:6px"><div>回饋比例 <b>'+pct(r.pct)+'</b></div><div>回饋金額 <b>'+fmt(r.reward)+' '+C.unit+'</b></div>'+
+       '<div>海外手續費 <b>'+(cur==='JPY'?nt(r.fee)+'（'+feeRate(r.card)+'%）':'無')+'</b></div><div>扣手續費後 <b>'+nt(r.net)+'</b></div></div>';
+    h+='<ul>'+r.parts.map(p=>'<li>'+esc(p.label)+' '+pct(p.rate)+' → <b>'+fmt(p.amt)+'</b>'+
+       (p.cap!=null?(p.out?' <span class="chip bad">額度已用完</span>':p.partial?' <span class="chip warn">額度不足，僅部分金額享加碼</span>':'')+'<br><span class="muted">本筆後剩餘 '+fmt(p.leftAfter)+' / '+fmt(p.cap)+' '+esc(p.unit||'')+'</span>':'')+'</li>').join('')+'</ul>';
+  }
+  if(r.flags.length)h+='<div class="note blue">✅ 需要做的事：<br>・'+r.flags.map(esc).join('<br>・')+'</div>';
+  if(r.warn.length)h+='<div class="note">⚠️ '+r.warn.map(esc).join('<br>⚠️ ')+'</div>';
+  if(r.pot.length)h+='<div class="muted">💡 未計入（尚未確認資格）：'+r.pot.map(esc).join('；')+'</div>';
+  return h+'</div>';
+}
+function calcResult(){
+  const c=calcIn,amt=Number(c.amt)||0;
+  if(amt<=0)return '<div class="muted">請輸入預計消費金額。</div>';
+  let twd=amt,rate=1;
+  if(c.cur==='JPY'){rate=Number(c.rate);if(!(rate>0))return '<div class="note bad">尚無匯率，無法試算。請按「查詢匯率」或手動輸入匯率。</div>';twd=amt*rate;}
+  const tx={date:c.date,twd,cur:c.cur,channel:c.channel,physical:c.physical,applePay:c.applePay};
+  const U=replay().U,rk=rank(tx,U);
+  let h='<div class="muted">試算金額：'+(c.cur==='JPY'?yen(amt)+' ≈ ':'')+nt(twd)+'・'+dLabel(c.date)+'・'+(c.cur==='JPY'?CHANNELS[c.channel==='domestic'?'general':c.channel]:'台灣國內消費')+'</div>';
+  if(rk[0].verified&&rk[0].reward>0){
+    const why=rk[0].parts.filter(p=>p.amt>0).map(p=>p.label.replace(/（.*?）/g,'')+' '+pct(p.rate)).join(' ＋ ');
+    h+='<div class="note">💡 推薦理由：'+CARDS[rk[0].card].name+' 在目前剩餘額度下淨回饋最高（'+esc(why)+'）。'+
+       (rk[0].parts.some(p=>p.partial||p.out)?'其加碼額度已不足，以下金額為分段計算後的實際回饋。':'')+'</div>';
+  }
+  const sp=bestSplit(tx,U,rk);
+  if(sp){
+    const j=x=>c.cur==='JPY'?'約 '+yen(Math.round(x/rate/100)*100)+'（'+nt(x)+'）':nt(x);
+    h+='<div class="note blue">✂️ 若店家可拆單：<b>'+CARDS[sp.a].name+'</b> 刷 '+j(sp.x)+'，其餘 '+j(sp.rest)+' 刷 <b>'+CARDS[sp.b].name+'</b>，合計淨回饋 '+nt(sp.net)+'，比單刷第一名多 '+nt(sp.net-rk[0].net)+'。</div>';
+  }
+  h+=rk.map((r,i)=>recCard(r,i,c.cur)).join('');
+  return h;
+}
+function sw(key,title,desc){return '<label class="sw"><input type="checkbox" data-cfg="'+key+'"'+(S.cfg[key]?' checked':'')+'><div><b>'+title+'</b><div class="muted">'+desc+'</div></div></label>';}
+function usedIn(key,label,unit){return '<label class="f">'+label+'（'+unit+'）<input type="number" inputmode="decimal" min="0" data-used="'+key+'" value="'+(S.used[key]||0)+'"></label>';}
+function pageCards(){
+  initCalc();const c=calcIn,rp=replay();
+  const opt=(v,l,cur)=>'<option value="'+v+'"'+(cur===v?' selected':'')+'>'+l+'</option>';
+  let h='<div class="card yellow"><h2><span class="tape">🧮 推薦刷卡試算器</span></h2>'+
+    '<div class="grid2"><label class="f">消費日期<input type="date" id="c_date" value="'+c.date+'"></label>'+
+    '<label class="f">幣別<select id="c_cur">'+opt('JPY','JPY 日圓',c.cur)+opt('TWD','TWD 台幣',c.cur)+'</select></label></div>'+
+    '<label class="f">預計消費金額<input type="number" inputmode="decimal" id="c_amt" value="'+esc(c.amt)+'"></label>'+
+    '<label class="f">消費商家／商場／類別<select id="c_channel">'+Object.keys(CHANNELS).map(k=>opt(k,CHANNELS[k],c.channel)).join('')+'</select></label>'+
+    '<div class="grid2"><label class="sw"><input type="checkbox" id="c_physical"'+(c.physical?' checked':'')+'><div><b>實體消費</b></div></label>'+
+    '<label class="sw"><input type="checkbox" id="c_applePay"'+(c.applePay?' checked':'')+'><div><b>使用 Apple Pay</b></div></label></div>'+
+    '<div id="c_rateBox"'+(c.cur==='JPY'?'':' hidden')+'><label class="f">試算匯率（1 JPY = ? TWD）<input type="number" inputmode="decimal" step="0.0001" id="c_rate" value="'+esc(c.rate)+'"></label>'+
+    '<div class="row"><span class="muted" id="c_rateNote">'+esc(c.rateNote)+'</span><button class="sec mini" data-act="calc-fx">查詢匯率</button></div></div>'+
+    '<div id="calcOut" style="margin-top:10px">'+calcResult()+'</div></div>';
+  h+='<div class="card sea"><h2><span class="tape">📊 回饋額度追蹤</span></h2><div class="muted">已用＝出國前手動輸入 ＋ 本系統已記錄的刷卡（每次從頭重算，不會重複累計）。上限是「回饋額」上限，不是消費上限；超過後仍可刷，只是回到基本回饋。</div>'+quotaHtml(quotaList(rp.U).filter(q=>q.on))+'</div>';
+
+  h+='<div class="card"><h2><span class="tape">🟢 中信 uniopen</span></h2>'+
+    '<div class="muted">12 月（官方活動 2026/9/1–12/31）：國外一般 2% ＋ 國外實體 1%（皆無上限）＋ 實體加碼 8%（每月上限 500 點＝約 NT$6,250 消費）。網路消費僅 2%。</div>'+
+    sw('ct','符合實體加碼 8% 資格','已連結 uniopen 會員，並確認當月活動條件（APP 內如需領券請先領）')+
+    sw('ctJan','2027 年 1 月權益已公告並確認延續','截至 '+RULES_CHECKED+' 未見官方公告，預設關閉＝1 月不計入任何 uniopen 回饋')+
+    '<div class="grid2">'+usedIn('ct','12 月已獲加碼','點')+usedIn('ctJan','1 月已獲加碼','點')+'</div></div>';
+  h+='<div class="card"><h2><span class="tape">🦩 聯邦吉鶴卡</span></h2>'+
+    '<div class="muted">日圓請款消費 2.5% 無上限（兩個月皆同）。12 月依 2026 下半年活動、1 月依 2027/1/1–6/30 新權益，額度分開。</div>'+
+    '<b class="small">2026 年 12 月</b>'+
+    sw('ubDecApple','已登錄行動支付加碼 1.5%','日本實體用 Apple Pay，單筆滿 NT$100；每月上限 NT$600（不含 QUICPay、網路、交通）')+
+    sw('ubDecPrior','前月聯邦帳單滿 3 萬（加碼 1%）','Apple Pay 日本實體；每月上限 NT$200')+
+    sw('ubDecExtra','已登錄並取得海外實體滿額加碼 3%','當月海外實體滿 NT$15,000，超過部分 +3%，每月上限 NT$1,000；每月限量名額')+
+    '<div class="muted">指定熱門商店 +3%（免登錄，2026/7/1–12/31 整期上限 NT$600）：7-ELEVEN、FamilyMart、LAWSON、AEON、Bic Camera、唐吉訶德等。</div>'+
+    '<div class="grid2">'+usedIn('ubDecApple','12 月 Apple Pay 加碼已用','元')+usedIn('ubDecPrior','12 月滿額 1% 已用','元')+usedIn('ubDecShop','2026 下半年指定商店已用','元')+usedIn('ubDecExtra','12 月滿額 3% 已用','元')+'</div>'+
+    usedIn('ubDecSpend','12 月出國前已累積的海外實體消費（判斷 15,000 門檻用）','元')+
+    '<b class="small" style="display:block;margin-top:12px">2027 年 1 月</b>'+
+    sw('ubJanAuto','已綁定聯邦存款帳戶自扣並登錄（+1%）','日本實體消費由 2.5% 升為 3.5%，無上限')+
+    sw('ubJanApple','已登錄行動支付加碼 2.5%','Apple Pay／Google Pay 日本實體；每月上限 NT$600＝NT$24,000 消費')+
+    sw('ubJanDonki','已向官方確認 2027 指定通路仍含唐吉訶德','新聞稿名單有異動；預設關閉＝1 月唐吉訶德不計 3%')+
+    '<div class="muted">指定熱門商店 +3%（2027/1/1–6/30 整期上限 NT$600）：AEON、7-ELEVEN、FamilyMart、LAWSON、Bic Camera 等。商場內櫃位以請款商家為準，預設不計。</div>'+
+    '<div class="grid2">'+usedIn('ubJanApple','1 月行動支付加碼已用','元')+usedIn('ubJanShop','2027 上半年指定商店已用','元')+'</div>'+
+    '<label class="f">信用額度（僅供記錄）<input type="number" inputmode="numeric" data-cfgnum="ubCap" value="'+S.cfg.ubCap+'"></label></div>';
+  const planSel=(key,cur,allowSame)=>'<select data-cfgsel="'+key+'">'+(allowSame?opt('','同 12 月',cur):'')+opt('simple','簡單選 +2%（上限 1,000 點）',cur)+opt('any','任意選 +2.5%（上限 1,000 點）',cur)+opt('up','UP選 +3.5%（上限 5,000 點）',cur)+'</select>';
+  h+='<div class="card"><h2><span class="tape">⛰️ 玉山 Unicard</span></h2>'+
+    '<div class="muted">百大指定消費含「日本實體」（實體卡或綁 Apple Pay；網路不算），權益已公告延長至 2027/6/30。加碼以每月最後一天的方案計算，上限為日曆月。</div>'+
+    sw('esBase','帳單 e 化 ＋ 玉山帳戶自動扣繳','一般消費 1%；未符合僅 0.3%')+
+    '<div class="grid2"><label class="f">12 月方案'+planSel('esPlan',S.cfg.esPlan,false)+'</label><label class="f">1 月方案'+planSel('esPlanJan',S.cfg.esPlanJan,true)+'</label></div>'+
+    sw('esAnyJp','任意選已把「日本」選入 8 家','只有選任意選時需要')+
+    '<div class="note">UP選訂閱成本：2026/12 每月 149 點、2027/1/1 起每月 199 點玉山 e point；上月刷滿 3 萬且玉山平均資產滿 30 萬可免費。此成本未從回饋試算中扣除。</div>'+
+    '<div class="grid2">'+usedIn('esDec','12 月已獲加碼','點')+usedIn('esJan','1 月已獲加碼','點')+'</div></div>';
+  h+='<div class="card"><h2><span class="tape">🔴 台新 Richart</span></h2>'+
+    '<div class="muted">玩旅刷：海外消費（實體＋網路）LEVEL 2 最高 3.3%、LEVEL 1 為 1.3%（含基本 0.3%），權益至 2027/12/31。需在消費當天切換方案。加碼額度以「每期帳單」計，不是日曆月。</div>'+
+    sw('tsLevel','符合 LEVEL 2（台新帳戶自動扣繳）','關閉則以 LEVEL 1 計算')+
+    '<label class="f">每期帳單可享加碼的消費額度（依你的永久信用額度與銀行規則填寫）<input type="number" inputmode="numeric" data-cfgnum="tsCap" value="'+S.cfg.tsCap+'"></label>'+
+    '<label class="f">每月結帳日（1–28；未填則把整趟旅程視為同一期）<input type="number" inputmode="numeric" min="1" max="28" data-cfgnum="tsStmtDay" value="'+(S.cfg.tsStmtDay||'')+'" placeholder="例如 10"></label>'+
+    '<div class="grid2">'+usedIn('tsDec','含 12/30 那一期已用加碼消費','元')+usedIn('tsJan','下一期已用加碼消費','元')+'</div></div>';
+  h+='<div class="card blue"><h2><span class="tape">🧾 手續費與分帳設定</span></h2><div class="grid2">'+
+    ['feeCt','feeUb','feeEs','feeTs'].map((k,i)=>'<label class="f">'+Object.values(CARDS)[i].name+' 海外手續費 %<input type="number" inputmode="decimal" step="0.1" data-cfgnum="'+k+'" value="'+S.cfg[k]+'"></label>').join('')+'</div>'+
+    sw('feeInSplit','海外手續費計入分帳金額','日圓刷卡未填實際手續費時，以上方比例估算')+
+    sw('rewardOffset','信用卡回饋自分帳款扣除','預設關閉：回饋獨立統計，不影響分帳')+'</div>';
+  h+='<div class="card"><h2><span class="tape">📚 權益複核來源</span></h2><div class="small">複核日期：'+RULES_CHECKED+'。活動條款可能調整，實際回饋以銀行入帳為準。<br>'+
+    '・<a href="https://mkt.ctbcbank.com/long/creditcard/N2025052600033_01/index.html">中信 uniopen 聯名卡官網</a><br>'+
+    '・<a href="https://activity.ubot.com.tw/2026JiHoCard/japan.htm">聯邦吉鶴卡 2026 下半年活動</a>／<a href="https://activity.ubot.com.tw/2027JiHoCard/index.htm">2027 上半年活動</a><br>'+
+    '・<a href="https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/unicard">玉山 Unicard 官網</a><br>'+
+    '・<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/">台新 Richart 卡官網</a></div></div>';
+  return h;
+}
+function pageTrip(){
+  const p=tripPhase();if(tripDay==null)tripDay=p.k==='on'?p.n:1;
+  const date=dayDate(tripDay),items=S.trip.filter(x=>x.day===tripDay);
+  let h='<div class="days">'+[1,2,3,4,5,6].map(d=>'<button data-act="trip-day" data-day="'+d+'" class="'+(d===tripDay?'on ':'')+(p.k==='on'&&p.n===d?'today':'')+'"><span>DAY '+d+'</span><b>'+dLabel(dayDate(d))+'</b></button>').join('')+'</div>';
+  h+='<div class="card blue"><h2><span class="tape">🗓️ DAY '+tripDay+'｜'+dLabel(date)+'</span>'+(p.k==='on'&&p.n===tripDay?'<span class="chip pink">今天</span>':'')+'</h2>'+
+     '<div class="muted">住宿：東急 STAY 沖繩那霸。信用卡推薦會依各卡目前剩餘額度即時更新；預計金額與待付款不會計入分帳，實際消費請按「在此新增消費」。</div>';
+  if(!refRate()&&!S.cashRate)h+='<div class="note">尚無日圓參考匯率，暫時無法顯示各地點的刷卡推薦。<button class="sec mini" data-act="fx-refresh">重新查詢</button></div>';
+  if(!items.length)h+='<div class="muted" style="margin-top:8px">這天還沒有行程。</div>';
+  items.forEach(x=>{
+    h+='<div class="ti"><div class="row"><span class="tt">'+(x.time?'<span class="chip blue">'+esc(x.time)+'</span> ':'')+esc(x.title)+'</span>'+statusChip(x.status)+'</div>';
+    if(x.note)h+='<div class="muted">📝 '+esc(x.note)+'</div>';
+    if(x.est)h+='<div class="muted">預計 '+yen(x.est)+'（未計入分帳）</div>';
+    if(x.spend&&x.status!=='paid'){
+      const rs=recShort(date,x.est||5000,x.channel||'general');
+      if(rs)h+='<div class="small">💳 <b>'+CARDS[rs.top.card].name+'</b>・'+rs.pay+' <span class="chip ok">淨 '+pct(rs.top.netPct)+'</span><span class="muted">（以 '+yen(x.est||5000)+' 試算'+(x.channel?'・'+CHANNELS[x.channel].replace(/（.*/,''):'')+'）</span></div>';
+    }
+    h+='<div class="acts"><a class="btn sec mini" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.q||x.title)+'">📍 導航</a>'+
+       (x.spend?'<button class="mini" data-act="trip-spend" data-id="'+x.id+'">＋ 在此新增消費</button>':'')+
+       '<button class="sec mini" data-act="trip-edit" data-id="'+x.id+'">✏️</button><button class="sec mini" data-act="trip-del" data-id="'+x.id+'">🗑️</button></div></div>';
+  });
+  h+='<div style="margin-top:12px"><button class="blue" style="width:100%" data-act="trip-new">＋ 新增行程</button></div></div>';
+  return h;
+}
+function pageSet(){
+  const pendCash=S.expenses.filter(e=>e.cur==='JPY'&&e.rateStatus==='cash'&&e.billedTwd==null).length;
+  let h='<div class="card yellow"><h2><span class="tape">💴 現金換匯匯率</span></h2>'+
+    '<div class="muted">填入你實際買日圓的匯率（例如 0.205）。所有日圓現金消費都會用這個匯率換算；單筆有手動指定者除外。'+(S.cashRate?'':'<br>目前尚未填寫，現金消費會標示「待補現金匯率」。')+'</div>'+
+    '<label class="f">1 JPY = ? TWD<input type="number" inputmode="decimal" step="0.0001" id="s_cash" value="'+(S.cashRate||'')+'" placeholder="例如 0.205"></label>'+
+    '<div class="row" style="margin-top:8px"><span class="muted">使用此匯率的現金消費：'+pendCash+' 筆</span><button data-act="cash-save">儲存匯率</button></div></div>';
+  const fx=S.fx.latest;
+  h+='<div class="card"><h2><span class="tape">🌐 信用卡參考匯率</span></h2><div class="small">日圓刷卡會自動查詢「消費當日」的 JPY→TWD 歷史參考匯率並鎖定在該筆紀錄，不會用今天的匯率重算舊帳。遇無報價日採最近一個有報價的日期並標示。查不到就顯示失敗，可重試或手動輸入；信用卡入帳後可在該筆填入銀行實際請款金額。</div>'+
+    '<div class="muted" style="margin-top:6px">最新參考價：'+(fx?'1 JPY = '+fx.rate+' TWD（'+esc(fx.date)+'，'+esc(fx.src)+'）':'尚未取得')+'｜已快取 '+Object.keys(S.fx.cache).length+' 個日期</div>'+
+    '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="sec mini" data-act="fx-refresh">重新查詢最新匯率</button><button class="sec mini" data-act="fx-retry-all">重試所有失敗的匯率</button></div></div>';
+  h+='<div class="card blue"><h2><span class="tape">💾 備份與匯出</span></h2>'+
+    '<div class="muted">資料自動儲存在這台裝置的瀏覽器（localStorage）：'+(storageOK?'<span class="chip ok">儲存正常</span>':'<span class="chip bad">無法儲存</span>')+'　共 '+S.expenses.length+' 筆消費。換手機或清除瀏覽資料前請先匯出備份。</div>'+
+    '<div style="display:grid;gap:8px;margin-top:10px"><button data-act="backup">⬇️ 匯出完整備份（JSON）</button><button class="blue" data-act="csv">📊 匯出消費明細（CSV／Excel）</button>'+
+    '<button class="sec" data-act="import">⬆️ 匯入備份</button></div>'+
+    '<input type="file" id="importFile" accept=".json,application/json,text/plain" hidden></div>';
+  h+='<div class="card"><h2><span class="tape">🧹 資料管理</span></h2><div style="display:grid;gap:8px">'+
+    '<button class="sec" data-act="trip-reset">還原預設六天行程</button>'+
+    '<button class="danger" data-act="wipe">刪除全部資料</button></div>'+
+    '<div class="muted" style="margin-top:6px">刪除全部資料需二次確認；刪除後可選擇是否還原 9 筆初始紀錄。</div></div>';
+  h+='<div class="card sea"><h2><span class="tape">📱 在 iPhone 使用</span></h2><div class="small">'+
+    '・在「檔案」App 直接點開 HTML 只是預覽，通常<b>無法保存資料</b>，也可能查不到匯率。<br>'+
+    '・建議把這個檔案放到 HTTPS 網址（例如 Netlify Drop、GitHub Pages、Cloudflare Pages，檔名改成 index.html 上傳即可），再用 Safari 開啟 →「分享」→「加入主畫面」。<br>'+
+    '・資料跟著「網址＋瀏覽器」走：換網址或換瀏覽器前，先匯出備份再匯入。</div>'+
+    '<div class="muted" style="margin-top:6px">沖繩 GOGO v3.0・資料格式 '+SCHEMA+'・權益複核 '+RULES_CHECKED+'</div></div>';
+  return h;
+}
+function render(){
+  renderHeader();
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $('#fab').hidden=!(tab==='split'||tab==='trip');
+  $('#page').innerHTML={home:pageHome,split:pageSplit,cards:pageCards,trip:pageTrip,set:pageSet}[tab]();
+}
+
+/* ---------- 對話框 ---------- */
+function closeModal(){$('#modal').innerHTML='';}
+function confirmDlg(title,msg,okText,danger){
+  return new Promise(res=>{
+    $('#modal').innerHTML='<div class="sheet-bg dlg-bg"><div class="sheet dlg"><h3>'+esc(title)+'</h3><div class="small">'+msg+'</div><div class="foot"><button class="sec" id="dlgNo">取消</button><button class="'+(danger?'danger':'')+'" id="dlgYes">'+esc(okText||'確定')+'</button></div></div></div>';
+    $('#dlgNo').onclick=()=>{closeModal();res(false);};
+    $('#dlgYes').onclick=()=>{closeModal();res(true);};
+  });
+}
+function textDlg(title,desc,text,editable){
+  return new Promise(res=>{
+    $('#modal').innerHTML='<div class="sheet-bg"><div class="sheet"><h3>'+esc(title)+'</h3><div class="small">'+desc+'</div><textarea id="dlgTxt" style="min-height:180px;font-size:12px" '+(editable?'':'readonly')+'>'+esc(text||'')+'</textarea>'+
+      '<div class="foot"><button class="sec" id="dlgNo">關閉</button>'+(editable?'<button id="dlgYes">匯入</button>':'<button id="dlgCopy">複製全部</button>')+'</div></div></div>';
+    $('#dlgNo').onclick=()=>{closeModal();res(null);};
+    if(editable)$('#dlgYes').onclick=()=>{const v=$('#dlgTxt').value;closeModal();res(v);};
+    else $('#dlgCopy').onclick=async()=>{const ta=$('#dlgTxt');ta.select();
+      try{await navigator.clipboard.writeText(ta.value);toast('已複製');}catch(e){try{document.execCommand('copy');toast('已複製');}catch(e2){toast('請手動全選複製');}}};
+  });
+}
+
+/* ---------- 消費表單 ---------- */
+let editing=null;
+function openExp(id,preset){
+  const old=id!=null?S.expenses.find(e=>e.id===id):null;editing=old?old.id:null;
+  const e=old||Object.assign({date:todayTW(),item:'',cat:'餐飲',cur:'JPY',amt:'',payer:'me',split:'both',method:'card',card:'',applePay:false,physical:true,channel:'general',rate:null,rateStatus:'',billedTwd:null,fee:null,note:''},preset||{});
+  const opt=(v,l,cur)=>'<option value="'+v+'"'+(cur===v?' selected':'')+'>'+l+'</option>';
+  const seg=(name,opts,cur)=>'<div class="seg" data-seg="'+name+'">'+Object.keys(opts).map(k=>'<button type="button" data-v="'+k+'" class="'+(k===cur?'on':'')+'">'+opts[k]+'</button>').join('')+'</div>';
+  const rateVal=(old&&['manual','fixed'].includes(old.rateStatus)&&old.rate)?old.rate:'';
+  $('#modal').innerHTML='<div class="sheet-bg"><div class="sheet"><h3>'+(old?'✏️ 修改消費 '+idTag(old.id):'＋ 新增消費')+'</h3>'+
+    '<div class="grid2"><label class="f">消費日期<input type="date" id="f_date" value="'+e.date+'"></label>'+
+    '<label class="f">消費類別<select id="f_cat">'+CATS.map(c=>opt(c,c,e.cat)).join('')+'</select></label></div>'+
+    '<label class="f">消費品項<input id="f_item" value="'+esc(e.item)+'" placeholder="例如：燒肉神社晚餐"></label>'+
+    '<label class="f">幣別</label>'+seg('cur',{JPY:'JPY 日圓',TWD:'TWD 台幣'},e.cur)+
+    '<label class="f">原始消費金額<input type="number" inputmode="decimal" id="f_amt" value="'+esc(e.amt)+'"></label>'+
+    '<label class="f">付款人</label>'+seg('payer',PEOPLE,e.payer)+
+    '<label class="f">分攤對象</label>'+seg('split',SPLITS,e.split)+
+    '<label class="f">付款方式</label>'+seg('method',METHODS,e.method)+
+    '<div id="f_cardBox"><label class="f">付款卡別<select id="f_card">'+opt('','未記錄卡別',e.card)+Object.keys(CARDS).map(k=>opt(k,CARDS[k].name,e.card)).join('')+'</select></label>'+
+    '<label class="f">適用信用卡優惠通路<select id="f_channel">'+opt('','未指定',e.channel)+Object.keys(CHANNELS).map(k=>opt(k,CHANNELS[k],e.channel)).join('')+'</select></label>'+
+    '<div class="grid2"><label class="sw"><input type="checkbox" id="f_applePay"'+(e.applePay?' checked':'')+'><div><b>使用 Apple Pay</b></div></label>'+
+    '<label class="sw"><input type="checkbox" id="f_physical"'+(e.physical!==false?' checked':'')+'><div><b>實體消費</b></div></label></div></div>'+
+    '<div id="f_fxBox"><label class="f">匯率（1 JPY = ? TWD，留空＝自動）<input type="number" inputmode="decimal" step="0.0001" id="f_rate" value="'+rateVal+'"></label>'+
+    '<div class="muted" id="f_rateHint"></div>'+
+    '<details'+(e.billedTwd!=null||e.fee!=null?' open':'')+'><summary>信用卡已入帳？填實際金額</summary>'+
+    '<label class="f">銀行實際請款台幣金額（不含手續費，取代估算）<input type="number" inputmode="decimal" id="f_billed" value="'+(e.billedTwd!=null?e.billedTwd:'')+'"></label>'+
+    '<label class="f">實際海外交易手續費（台幣）<input type="number" inputmode="decimal" id="f_fee" value="'+(e.fee!=null?e.fee:'')+'"></label></details></div>'+
+    '<div class="note" id="f_preview"></div>'+
+    '<label class="f">備註<textarea id="f_note">'+esc(e.note)+'</textarea></label>'+
+    '<div class="foot"><button class="sec" data-act="modal-close">取消</button><button data-act="exp-save">'+(old?'儲存修改':'新增')+'</button></div></div></div>';
+  expPreview();
+}
+function segVal(name){const b=document.querySelector('[data-seg="'+name+'"] button.on');return b?b.dataset.v:'';}
+function readExp(){
+  return {date:$('#f_date').value||todayTW(),cat:$('#f_cat').value,item:$('#f_item').value.trim(),cur:segVal('cur'),amt:num($('#f_amt').value),
+    payer:segVal('payer'),split:segVal('split'),method:segVal('method'),card:$('#f_card').value,channel:$('#f_channel').value,
+    applePay:$('#f_applePay').checked,physical:$('#f_physical').checked,rateIn:num($('#f_rate').value),billedTwd:num($('#f_billed').value),fee:num($('#f_fee').value),note:$('#f_note').value.trim()};
+}
+function expPreview(){
+  if(!$('#f_date'))return;
+  const f=readExp(),old=editing!=null?S.expenses.find(e=>e.id===editing):null;
+  $('#f_cardBox').hidden=f.method!=='card';
+  $('#f_fxBox').hidden=f.cur!=='JPY';
+  let rate=null,hint='',est=false;
+  if(f.cur==='JPY'){
+    if(f.rateIn>0){rate=f.rateIn;hint='使用手動指定匯率 '+rate+(old&&old.rateStatus==='fixed'&&old.rate===rate?'（'+old.rateSrc+'）':'');}
+    else if(f.method==='cash'){rate=S.cashRate;hint=rate?'現金：使用你的換匯匯率 '+rate:'現金：尚未設定換匯匯率，將標示「待補現金匯率」（可到設定補填，或在此手動指定）';}
+    else if(old&&old.rateStatus==='ok'&&old.date===f.date&&old.cur==='JPY'){rate=old.rate;hint='已鎖定 '+old.rateDate+' 參考匯率 '+rate+'（'+old.rateSrc+'）';}
+    else if(S.fx.cache[f.date]){rate=S.fx.cache[f.date].rate;hint='將使用 '+S.fx.cache[f.date].date+' 參考匯率 '+rate;}
+    else{rate=refRate();est=true;hint='儲存後自動查詢 '+f.date+' 當日參考匯率'+(rate?'；下方先以最新參考價暫估':'');}
+  }
+  $('#f_rateHint').textContent=hint;
+  const pv=$('#f_preview');
+  if(!(f.amt>0)){pv.innerHTML='輸入金額後顯示換算台幣與預計回饋。';return;}
+  let twd=f.cur==='TWD'?f.amt:(f.billedTwd!=null?f.billedTwd:(rate?f.amt*rate:null));
+  let h='';
+  if(twd==null)h='換算後台幣：<b>待補匯率</b>（不會當成 0 元，補上後自動計入分帳）';
+  else{
+    h='換算後台幣：<b>'+nt(twd)+'</b>'+(f.billedTwd!=null?'（銀行實際入帳）':est?'（暫估）':'');
+    if(f.cur==='JPY'&&f.method==='card'){const fee=f.fee!=null?f.fee:twd*feeRate(f.card)/100;h+='<br>海外交易手續費：'+nt(fee)+(f.fee!=null?'（實際）':'（估 '+feeRate(f.card)+'%）');}
+    if(f.method==='card'&&f.card){
+      const r=calc(f.card,{date:f.date,twd,cur:f.cur,channel:f.channel,physical:f.physical,applePay:f.applePay},Object.assign({},replay(editing).U));
+      h+='<br>預計信用卡回饋：<b>'+fmt(r.reward)+' '+CARDS[f.card].unit+'</b>（'+pct(r.pct)+'）'+(r.verified?'':'・'+esc(r.warn[0]||''));
+      if(r.parts.some(p=>p.partial||p.out))h+='<br>⚠️ 部分加碼額度不足，已分段計算';
+    }else if(f.method==='card')h+='<br>未選卡別：不計回饋、不扣任何額度';
+  }
+  pv.innerHTML=h;
+}
+function saveExp(){
+  const f=readExp();
+  if(!f.item){toast('請填寫消費品項');return;}
+  if(!(f.amt>0)){toast('請填寫正確的金額');return;}
+  const old=editing!=null?S.expenses.find(e=>e.id===editing):null;
+  const e=old||{id:S.nextId++};
+  const prev=old?Object.assign({},old):null;
+  Object.assign(e,{date:f.date,item:f.item,cat:f.cat,cur:f.cur,amt:f.amt,payer:f.payer,split:f.split,method:f.method,
+    card:f.method==='card'?f.card:'',channel:f.method==='card'?f.channel:'',applePay:f.method==='card'&&f.applePay,physical:f.physical,
+    billedTwd:f.cur==='JPY'?f.billedTwd:null,fee:f.cur==='JPY'?f.fee:null,note:f.note});
+  if(f.cur==='TWD'){e.rate=1;e.rateStatus='ok';e.rateDate='';e.rateSrc='';}
+  else if(f.rateIn>0){
+    const keep=prev&&prev.rateStatus==='fixed'&&prev.rate===f.rateIn;
+    e.rate=f.rateIn;e.rateStatus=keep?'fixed':'manual';e.rateSrc=keep?prev.rateSrc:'手動輸入';e.rateDate=f.date;
+  }else if(f.method==='cash'){e.rate=null;e.rateStatus='cash';e.rateDate='';e.rateSrc='現金換匯匯率';}
+  else if(prev&&prev.rateStatus==='ok'&&prev.cur==='JPY'&&prev.date===f.date){/* 保留當初鎖定的匯率 */}
+  else if(S.fx.cache[f.date]){const q=S.fx.cache[f.date];e.rate=q.rate;e.rateDate=q.date;e.rateSrc=q.src;e.rateStatus='ok';}
+  else{e.rate=null;e.rateStatus='pending';e.rateDate='';e.rateSrc='';}
+  if(!old)S.expenses.push(e);
+  save();closeModal();editing=null;render();
+  toast(old?'已更新 '+idTag(e.id):'已新增 '+idTag(e.id));
+  if(e.rateStatus==='pending')resolveRate(e.id);
+}
+
+/* ---------- 行程表單 ---------- */
+let tripEditing=null;
+function openTrip(id){
+  const old=id!=null?S.trip.find(t=>t.id===id):null;tripEditing=old?old.id:null;
+  const t=old||{day:tripDay||1,time:'',title:'',cat:'餐飲',channel:'general',est:'',status:'',spend:true,q:'',note:''};
+  const opt=(v,l,cur)=>'<option value="'+v+'"'+(String(cur)===String(v)?' selected':'')+'>'+l+'</option>';
+  $('#modal').innerHTML='<div class="sheet-bg"><div class="sheet"><h3>'+(old?'✏️ 修改行程':'＋ 新增行程')+'</h3>'+
+    '<div class="grid2"><label class="f">日期<select id="t_day">'+[1,2,3,4,5,6].map(d=>opt(d,'DAY '+d+'｜'+dLabel(dayDate(d)),t.day)).join('')+'</select></label>'+
+    '<label class="f">時間（可留空）<input type="time" id="t_time" value="'+esc(t.time)+'"></label></div>'+
+    '<label class="f">地點／行程名稱<input id="t_title" value="'+esc(t.title)+'"></label>'+
+    '<label class="f">Google Maps 搜尋關鍵字（留空用名稱）<input id="t_q" value="'+esc(t.q)+'"></label>'+
+    '<div class="grid2"><label class="f">消費類別<select id="t_cat">'+CATS.map(c=>opt(c,c,t.cat)).join('')+'</select></label>'+
+    '<label class="f">狀態<select id="t_status">'+opt('','一般',t.status)+opt('paid','已付款',t.status)+opt('pending','待付款',t.status)+opt('reserve','待預約確認',t.status)+opt('check','待核對',t.status)+'</select></label></div>'+
+    '<label class="f">信用卡優惠通路<select id="t_channel">'+opt('','未指定（視為一般實體商店）',t.channel)+Object.keys(CHANNELS).filter(k=>k!=='domestic').map(k=>opt(k,CHANNELS[k],t.channel)).join('')+'</select></label>'+
+    '<label class="f">預計消費（日圓，可留空；不計入分帳）<input type="number" inputmode="numeric" id="t_est" value="'+(t.est||'')+'"></label>'+
+    '<label class="sw"><input type="checkbox" id="t_spend"'+(t.spend?' checked':'')+'><div><b>這個地點會有消費</b><div class="muted">顯示刷卡推薦與「在此新增消費」</div></div></label>'+
+    '<label class="f">備註<textarea id="t_note">'+esc(t.note)+'</textarea></label>'+
+    '<div class="foot"><button class="sec" data-act="modal-close">取消</button><button data-act="trip-save">'+(old?'儲存修改':'新增')+'</button></div></div></div>';
+}
+function saveTrip(){
+  const title=$('#t_title').value.trim();if(!title){toast('請填寫行程名稱');return;}
+  const old=tripEditing!=null?S.trip.find(t=>t.id===tripEditing):null;
+  const t=old||{id:S.nextTripId++};
+  Object.assign(t,{day:Number($('#t_day').value),time:$('#t_time').value,title,q:$('#t_q').value.trim()||title,cat:$('#t_cat').value,status:$('#t_status').value,
+    channel:$('#t_channel').value,est:Number($('#t_est').value)||0,spend:$('#t_spend').checked,note:$('#t_note').value.trim()});
+  if(!old)S.trip.push(t);
+  S.trip.sort((a,b)=>a.day-b.day);
+  tripDay=t.day;save();closeModal();render();toast(old?'行程已更新':'行程已新增');
+}
+
+/* ---------- 匯出／匯入 ---------- */
+function download(name,text,mime){
+  try{const b=new Blob([text],{type:mime});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true;}
+  catch(e){return false;}
+}
+function backupJson(){return JSON.stringify({app:APP_ID,schema:SCHEMA,exportedAt:new Date().toISOString(),data:S},null,1);}
+function csvText(){
+  const rp=replay();const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const head=['編號','日期','品項','類別','幣別','原始金額','匯率','匯率日期','匯率來源','換算台幣','手續費','分帳金額','付款人','分攤對象','付款方式','卡別','Apple Pay','優惠通路','預計回饋','銀行實際入帳','備註'];
+  const rows=S.expenses.slice().sort((a,b)=>a.id-b.id).map(e=>{const t=baseTwd(e),c=costOf(e),rr=rp.res[e.id];
+    return [idTag(e.id),e.date.replace(/-/g,'/'),e.item,e.cat,e.cur,e.amt,effRate(e)==null?'待補':effRate(e),e.rateDate||'',e.cur==='JPY'?(e.rateSrc||''):'',t==null?'待補匯率':t,feeOf(e)||'',c==null?'待補匯率':c,
+      PEOPLE[e.payer],SPLITS[e.split],METHODS[e.method],e.card?CARDS[e.card].name:'',e.applePay?'是':'',e.channel?CHANNELS[e.channel]:'',rr?r2(rr.reward):'',e.billedTwd!=null?e.billedTwd:'',e.note].map(q).join(',');});
+  return '\uFEFF'+head.map(q).join(',')+'\r\n'+rows.join('\r\n');
+}
+async function doImport(text){
+  let obj;try{obj=JSON.parse(text);}catch(e){toast('不是有效的 JSON 備份');return;}
+  const data=obj&&obj.app===APP_ID?obj.data:obj;
+  if(!data||typeof data!=='object'||!(data.cfg||data.used||data.expenses||'cashRate' in data)){toast('看不出是沖繩 GOGO 的備份');return;}
+  const hasExp=Array.isArray(data.expenses);
+  const ok=await confirmDlg('匯入備份',hasExp?'將以備份中的 <b>'+data.expenses.length+' 筆消費</b>與設定取代目前資料。':'這份資料只有設定（舊版格式），將更新信用卡設定與額度，<b>保留目前的消費紀錄</b>。','匯入');
+  if(!ok)return;
+  if(!hasExp){data.expenses=S.expenses;data.nextId=S.nextId;if(!data.trip){data.trip=S.trip;data.nextTripId=S.nextTripId;}if(!data.fx)data.fx=S.fx;}
+  S=migrate(data);save();render();toast('匯入完成');resolveAllPending(false);
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener('click',async ev=>{
+  const tb=ev.target.closest('[data-tab]');
+  if(tb){tab=tb.dataset.tab;render();window.scrollTo(0,0);return;}
+  const sg=ev.target.closest('[data-seg] button');
+  if(sg){sg.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===sg));expPreview();return;}
+  const el=ev.target.closest('[data-act]');if(!el)return;
+  const act=el.dataset.act,id=el.dataset.id!=null?Number(el.dataset.id):null;
+  if(act==='modal-close'){closeModal();editing=null;}
+  else if(act==='exp-new')openExp(null);
+  else if(act==='exp-edit')openExp(id);
+  else if(act==='exp-save')saveExp();
+  else if(act==='exp-del'){
+    const e=S.expenses.find(x=>x.id===id);if(!e)return;
+    if(await confirmDlg('刪除消費','確定刪除 <b>'+idTag(e.id)+' '+esc(e.item)+'</b>（'+(e.cur==='JPY'?yen(e.amt):nt(e.amt))+'）嗎？刪除後分帳與信用卡額度會重新計算，此動作無法復原。','刪除',true)){
+      S.expenses=S.expenses.filter(x=>x.id!==id);save();render();toast('已刪除 '+idTag(id));}
+  }
+  else if(act==='filt-clear'){filt={date:'',payer:'',card:'',cat:'',split:''};render();}
+  else if(act==='fx-refresh'){await fxLatest(true);toast(fxState==='ok'?'已更新參考匯率':'匯率查詢失敗，請稍後重試');}
+  else if(act==='fx-retry'){const e=S.expenses.find(x=>x.id===id);if(e){e.rateStatus='pending';render();resolveRate(id);}}
+  else if(act==='fx-retry-all'){S.expenses.forEach(e=>{if(['fail','future'].includes(e.rateStatus))e.rateStatus='pending';});render();resolveAllPending(false);toast('重新查詢中…');}
+  else if(act==='calc-fx')calcFx(true);
+  else if(act==='cash-save'){
+    const v=num($('#s_cash').value);
+    if($('#s_cash').value!==''&&!(v>0&&v<5)){toast('請輸入合理的匯率，例如 0.205');return;}
+    S.cashRate=v>0?v:null;save();render();toast(S.cashRate?'已儲存，現金消費已重新計算':'已清除現金匯率');
+  }
+  else if(act==='trip-day'){tripDay=Number(el.dataset.day);render();}
+  else if(act==='trip-new')openTrip(null);
+  else if(act==='trip-edit')openTrip(id);
+  else if(act==='trip-save')saveTrip();
+  else if(act==='trip-del'){const t=S.trip.find(x=>x.id===id);if(t&&await confirmDlg('刪除行程','確定刪除「'+esc(t.title)+'」嗎？','刪除',true)){S.trip=S.trip.filter(x=>x.id!==id);save();render();}}
+  else if(act==='trip-spend'){
+    const t=S.trip.find(x=>x.id===id);if(!t)return;
+    if(t.status==='paid'&&!await confirmDlg('這個項目已付款','「'+esc(t.title)+'」標示為已付款，'+esc(t.note||'')+'。仍要新增另一筆消費嗎？','仍要新增'))return;
+    openExp(null,{date:dayDate(t.day),item:t.title,cat:t.cat,cur:'JPY',channel:t.channel||'general',amt:'',method:'card'});
+  }
+  else if(act==='trip-reset'){if(await confirmDlg('還原預設行程','將以預設六天行程取代目前行程（消費紀錄不受影響）。','還原')){S.trip=seedTrip();S.nextTripId=S.trip.length+1;save();render();toast('已還原行程');}}
+  else if(act==='backup'){
+    const txt=backupJson(),name='沖繩GOGO備份_'+todayTW()+'.json';download(name,txt,'application/json');
+    textDlg('完整備份','已嘗試下載 <b>'+name+'</b>。若沒有出現下載，可複製下方文字存到備忘錄，之後用「匯入備份 → 貼上文字」還原。',txt,false);
+  }
+  else if(act==='csv'){
+    const txt=csvText(),name='沖繩GOGO消費明細_'+todayTW()+'.csv';download(name,txt,'text/csv;charset=utf-8');
+    textDlg('消費明細 CSV','已嘗試下載 <b>'+name+'</b>（含 BOM，可直接用 Excel 開啟）。若沒有出現下載，可複製下方文字。',txt.replace(/^\uFEFF/,''),false);
+  }
+  else if(act==='import'){
+    $('#modal').innerHTML='<div class="sheet-bg dlg-bg"><div class="sheet dlg"><h3>匯入備份</h3><div class="small">支援本版與舊版的 JSON 備份。</div><div style="display:grid;gap:8px;margin-top:12px"><button id="impFile">選擇備份檔案</button><button class="blue" id="impPaste">貼上備份文字</button><button class="sec" data-act="modal-close">取消</button></div></div></div>';
+    $('#impFile').onclick=()=>{closeModal();$('#importFile').click();};
+    $('#impPaste').onclick=async()=>{const v=await textDlg('貼上備份文字','把備份 JSON 全文貼在下方。','',true);if(v)doImport(v);};
+  }
+  else if(act==='wipe'){
+    if(!await confirmDlg('刪除全部資料','將刪除所有消費紀錄、信用卡設定、已用額度、行程修改與匯率快取。建議先匯出備份。','下一步',true))return;
+    if(!await confirmDlg('再次確認','<b>真的要刪除全部資料嗎？</b>此動作無法復原。','確定刪除',true))return;
+    const keep=await confirmDlg('要還原初始紀錄嗎？','按「還原」會帶回 9 筆初始消費與原本的信用卡設定；按「取消」則保持完全空白。','還原');
+    S=fresh();if(!keep){S.expenses=[];}
+    filt={date:'',payer:'',card:'',cat:'',split:''};calcIn=null;save();render();toast('資料已刪除');fxLatest(true);
+  }
+});
+document.addEventListener('change',ev=>{
+  const t=ev.target;
+  if(t.id==='importFile'){const f=t.files&&t.files[0];if(f){const rd=new FileReader();rd.onload=()=>doImport(String(rd.result));rd.readAsText(f);}t.value='';return;}
+  if(t.dataset.filt){filt[t.dataset.filt]=t.value;render();return;}
+  if(t.dataset.cfg){S.cfg[t.dataset.cfg]=t.checked;save();render();return;}
+  if(t.dataset.cfgsel){S.cfg[t.dataset.cfgsel]=t.value;save();render();return;}
+  if(t.dataset.cfgnum){let v=num(t.value);if(t.dataset.cfgnum==='tsStmtDay')v=v?Math.min(28,Math.max(1,Math.round(v))):null;else v=Math.max(0,v||0);S.cfg[t.dataset.cfgnum]=v;save();render();return;}
+  if(t.dataset.used){S.used[t.dataset.used]=Math.max(0,num(t.value)||0);save();render();return;}
+});
+document.addEventListener('input',ev=>{
+  const t=ev.target;
+  if(t.id&&t.id.startsWith('f_')){expPreview();return;}
+  if(t.id&&t.id.startsWith('c_')){
+    const c=calcIn,k=t.id.slice(2);
+    if(t.type==='checkbox')c[k]=t.checked;else c[k]=t.value;
+    if(k==='rate'){c.rateAuto=false;c.rateNote='手動輸入的匯率';$('#c_rateNote').textContent=c.rateNote;}
+    if(k==='cur'){$('#c_rateBox').hidden=c.cur!=='JPY';}
+    if((k==='date'||k==='cur')&&c.cur==='JPY'&&c.rateAuto)calcFx(false);
+    $('#calcOut').innerHTML=calcResult();
+  }
+});
+async function calcFx(force){
+  const c=calcIn;if(!c||c.cur!=='JPY')return;
+  const set=(rate,note)=>{c.rate=rate;c.rateNote=note;c.rateAuto=true;if($('#c_rate')){$('#c_rate').value=rate;$('#c_rateNote').textContent=note;$('#calcOut').innerHTML=calcResult();}};
+  const d=c.date;
+  if(d>todayTW()){
+    const L=force?await fxLatest(true):S.fx.latest;
+    if(L)set(L.rate,'消費日尚未到，暫用最新參考價（'+L.date+'）');
+    else{c.rateNote='查詢失敗，請手動輸入匯率或重試';if($('#c_rateNote'))$('#c_rateNote').textContent=c.rateNote;}
+    return;
+  }
+  try{const q=await fxForDate(d);if(calcIn.date===d)set(q.rate,q.date+' 參考匯率（'+q.src+'）');}
+  catch(e){c.rateNote='查詢失敗，請手動輸入匯率或重試';if($('#c_rateNote'))$('#c_rateNote').textContent=c.rateNote;}
+}
+
+/* ---------- 啟動 ---------- */
+S=load();
+if(!storageOK||!localStorage.getItem(KEY))save();
+render();
+(async()=>{
+  await fxLatest(false);
+  // 先前因「消費日尚未到」而查不到的紀錄，日期到了就自動重查
+  S.expenses.forEach(e=>{if(e.rateStatus==='future'&&e.date<=todayTW())e.rateStatus='pending';});
+  resolveAllPending(false);
+  initCalc();if(calcIn.cur==='JPY'&&!calcIn.rate){if(calcIn.date>todayTW()&&S.fx.latest){calcIn.rate=S.fx.latest.rate;calcIn.rateNote='消費日尚未到，暫用最新參考價（'+S.fx.latest.date+'）';if(tab==='cards')render();}else calcFx(false);}
+})();
+setInterval(renderHeader,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderHeader();if(!$('#modal').innerHTML&&document.activeElement.tagName!=='INPUT')render();}});
+window.addEventListener('online',()=>{fxLatest(true);resolveAllPending(true);});
+window.__gogo={get S(){return S;},settle,replay,calc,rank,bestSplit,baseUsage,quotaList,fresh,migrate};
+</script>
+</body>
+</html>
